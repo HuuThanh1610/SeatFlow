@@ -1,0 +1,12 @@
+# SeatFlow CODEOWNERS
+# Replace @HuuThanh1610 with team handles if additional contributors join.
+
+*                       @HuuThanh1610
+/docs/                  @HuuThanh1610
+/contracts/             @HuuThanh1610
+/backend/               @HuuThanh1610
+/frontend/              @HuuThanh1610
+/infrastructure/        @HuuThanh1610
+/scripts/               @HuuThanh1610
+/tests/                 @HuuThanh1610
+/.github/               @HuuThanh1610

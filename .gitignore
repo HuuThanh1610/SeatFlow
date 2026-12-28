@@ -1,0 +1,90 @@
+# ============================================================================
+# SeatFlow Monorepo .gitignore
+# ============================================================================
+
+# --- Environment & Secrets (NEVER commit real secrets) ---
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.crt
+*.p12
+*.jks
+*vault-pass*
+
+# --- Java / Maven / Gradle ---
+target/
+build/
+out/
+!**/src/main/**/target/
+!**/src/test/**/target/
+!**/src/main/**/build/
+!**/src/test/**/build/
+.gradle/
+.mvn/timing.properties
+.mvn/wrapper/maven-wrapper.jar
+hs_err_pid*
+replay_pid*
+*.class
+*.jar
+*.war
+*.ear
+!**/gradle-wrapper.jar
+
+# --- Frontend / Node / Vite ---
+node_modules/
+dist/
+dist-ssr/
+coverage/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# --- Infrastructure: Terraform & Ansible ---
+**/.terraform/
+*.tfstate
+*.tfstate.*
+crash.log
+crash.*.log
+*.tfvars
+*.tfvars.json
+!*.tfvars.example
+override.tf
+override.tf.json
+*_override.tf
+*_override.tf.json
+.terraformrc
+terraform.rc
+*.retry
+
+# --- Testing (k6 / E2E / Reports) ---
+playwright-report/
+test-results/
+tests/performance/k6/results/
+*.k6-summary.json
+
+# --- Logs & Local Data Volumes ---
+logs/
+*.log
+tmp/
+temp/
+.data/
+
+# --- IDEs & OS ---
+.idea/
+*.iws
+*.iml
+*.ipr
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.example.json
+.cursor/
+.project
+.classpath
+.settings/
+.DS_Store
+Thumbs.db
+*~

@@ -1,0 +1,25 @@
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    open-pull-requests-limit: 5
+
+  # Enable ecosystems below as build manifests (pom.xml, package.json, Dockerfiles, Terraform) are added in Phases 3-7:
+  # - package-ecosystem: "maven"
+  #   directory: "/backend"
+  #   schedule:
+  #     interval: "weekly"
+  # - package-ecosystem: "npm"
+  #   directory: "/frontend"
+  #   schedule:
+  #     interval: "weekly"
+  # - package-ecosystem: "docker"
+  #   directory: "/infrastructure/docker/dockerfiles"
+  #   schedule:
+  #     interval: "weekly"
+  # - package-ecosystem: "terraform"
+  #   directory: "/infrastructure/terraform"
+  #   schedule:
+  #     interval: "weekly"
