@@ -1,3 +1,3 @@
 # payment-service
 
-M0 skeleton. Owns `payment_db`. Flyway baseline comes from Database Design v2.1.0.
+Owns `payment_db`. Standard Spring Boot layout with `domain`, `application`, `infrastructure`, and `interfaces`. Flyway baseline comes from Database Design v2.1.0.
