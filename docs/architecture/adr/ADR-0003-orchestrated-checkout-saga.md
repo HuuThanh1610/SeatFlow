@@ -1,6 +1,6 @@
 # ADR-0003: Orchestrated Checkout Saga in Order Service
 
-- **Status:** Accepted
+- **Status:** Accepted; step order and payment uncertainty amended by [ADR-0008](ADR-0008-checkout-saga-steps-from-database-flows.md); transport amended by [ADR-0011](ADR-0011-rest-commands-and-kafka-events.md)
 - **Date:** 2026-12-25
 - **Deciders:** SeatFlow Architecture / Engineering
 
@@ -10,10 +10,10 @@ Completing a ticket purchase spans four bounded contexts (`order-service`, `rese
 
 ## Decision
 
-We implement the **Checkout Saga** using **centralized Saga Orchestration owned by `order-service`**, communicating asynchronously over **Apache Kafka** with **Transactional Outbox** and **Idempotent Inbox** guarantees:
+We implement the **Checkout Saga** using **centralized Saga Orchestration owned by `order-service`**. Transport follows [ADR-0011](ADR-0011-rest-commands-and-kafka-events.md): REST commands and Kafka result events, with Transactional Outbox and Idempotent Inbox.
 
 1. `order-service` persists saga state in `order_db` alongside outbox messages in a single local transaction.
-2. `order-service` coordinates `reservation-service` (confirm reservation / release on failure), `payment-service` (execute payment intent), and `ticket-service` (issue e-tickets) via Kafka messages.
+2. `order-service` sends REST commands to `reservation-service` and `payment-service`, then waits for Kafka result events. `ticket-service` consumes `order.confirmed` and publishes the issue result.
 3. Every participating service records processed message IDs in its local inbox table and emits outcome events via its local outbox table.
 4. Saga timeout handling in `order-service` triggers explicit compensations if a step exceeds its deadline.
 

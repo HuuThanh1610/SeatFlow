@@ -1,6 +1,6 @@
 # ADR-0005: Event-Driven Context Snapshots and Local Read Projections
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0007](ADR-0007-show-publication-and-sale-control-projection.md)
 - **Date:** 2026-12-25
 - **Deciders:** SeatFlow Architecture / Engineering
 

@@ -1,0 +1,14 @@
+README.md
+ddl/01_identity_db.sql
+ddl/02_event_db.sql
+ddl/03_venue_db.sql
+ddl/04_reservation_db.sql
+ddl/05_order_db.sql
+ddl/06_payment_db.sql
+ddl/07_ticket_db.sql
+diagrams/ERD.md
+docs/DATABASE_DESIGN.md
+docs/DATABASE_FLOWS.md
+docs/DATA_DICTIONARY.md
+docs/OPEN_DECISIONS.md
+docs/REQUIREMENT_DATA_TRACEABILITY.md

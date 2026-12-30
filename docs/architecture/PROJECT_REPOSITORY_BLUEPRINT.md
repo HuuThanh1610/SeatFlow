@@ -3,15 +3,15 @@
 | Attribute | Value |
 |---|---|
 | Document | Project Repository Blueprint |
-| Version | 0.3 |
-| Status | Implemented (Phase 1 Foundation + ADRs 0001–0005) – domain/DB verification pending |
-| Last updated | 2026-12-25 |
+| Version | 0.6 |
+| Status | Product baseline PRS v1.2.0 – Database Design v2.0.0 is historical where it conflicts |
+| Last updated | 2026-12-29 |
 | Audience | Backend, frontend, and DevOps contributors; reviewers of the SeatFlow portfolio |
 | Scope | Repository organization, service boundaries, contracts, infrastructure, CI/CD, testing, operations, and delivery roadmap |
 
-> **Important – domain & database source documents pending upload.**
-> Phase 1 repository foundation files (`README.md`, `.gitignore`, `.editorconfig`, `.env.example`, `docs/README.md`, `ADR-0001`, `.github/` templates) are now initialized. However, the domain, product, and database source documents listed in [Section 0.3](#03-referenced-documents) (`PRD.md`, `DOMAIN_MODEL.md`, `DATABASE_DESIGN.md`, etc.) have **not yet been added** to the repository.
-> Every section that depends on domain or database details remains marked **pending verification** and MUST be reconciled once those documents are uploaded. See [OQ-01](#133-open-questions).
+> **Product and database baselines are in the repository; domain documents are still missing.**
+> [`PRS.md`](../product/PRS.md) v1.2.0 and [`DECISION_LOG.md`](../product/DECISION_LOG.md) are the current product baseline. Database Design v2.0.0 remains in the repository as a historical schema and is not authoritative where it conflicts. DDL v2.1.0 waits until use cases and the domain model are done.
+> User stories and use cases are reviewed. Domain model draft: [`DOMAIN_MODEL.md`](../domain/DOMAIN_MODEL.md). Checkout uses REST commands and Kafka events ([ADR-0011](./adr/ADR-0011-rest-commands-and-kafka-events.md)).
 
 ---
 
@@ -61,19 +61,27 @@ The table below lists the documents this blueprint aligns with inside `docs/` (s
 |---|---|---|
 | Project README | [`README.md`](../../README.md) | Implemented |
 | Documentation Index | [`docs/README.md`](../README.md) | Implemented |
-| ADR Index & ADR-0001 | [`docs/architecture/adr/README.md`](./adr/README.md) | Implemented |
-| Product Requirements | [`docs/product/PRD.md`](../product/PRD.md) | Not found (pending upload) |
-| User Stories | [`docs/product/user-stories/`](../product/user-stories/) | Not found (pending upload) |
-| Use Cases | [`docs/product/use-cases/`](../product/use-cases/) | Not found (pending upload) |
+| ADR Index | [`docs/architecture/adr/README.md`](./adr/README.md) | Implemented (ADRs 0001–0008) |
+| Project Context | [`docs/product/PROJECT_CONTEXT.md`](../product/PROJECT_CONTEXT.md) | Uploaded (v1.0.0, Đề xuất) |
+| Product Requirements Specification | [`docs/product/PRS.md`](../product/PRS.md) | Baseline v1.2.0 |
+| Decision Log | [`docs/product/DECISION_LOG.md`](../product/DECISION_LOG.md) | CLOSED — DECIDED for OD-01 … OD-09 |
+| Document structure | [`docs/DOCUMENT_STRUCTURE.md`](../DOCUMENT_STRUCTURE.md) | Uploaded |
+| User Stories | [`docs/product/user-stories/README.md`](../product/user-stories/README.md) | Reviewed 0.1.0 |
+| Use Cases | [`docs/product/use-cases/README.md`](../product/use-cases/README.md) | Reviewed 0.2.1 |
 | System Architecture | [`docs/architecture/SYSTEM_ARCHITECTURE.md`](./SYSTEM_ARCHITECTURE.md) | Not found (pending upload) |
-| Domain Model | [`docs/domain/DOMAIN_MODEL.md`](../domain/DOMAIN_MODEL.md) | Not found (pending upload) |
-| Aggregate Catalog | [`docs/domain/AGGREGATE_CATALOG.md`](../domain/AGGREGATE_CATALOG.md) | Not found (pending upload) |
-| Domain Relationships | [`docs/domain/DOMAIN_RELATIONSHIPS.md`](../domain/DOMAIN_RELATIONSHIPS.md) | Not found (pending upload) |
-| Domain Events & Commands | [`docs/domain/DOMAIN_EVENTS_AND_COMMANDS.md`](../domain/DOMAIN_EVENTS_AND_COMMANDS.md) | Not found (pending upload) |
-| Database Design | [`docs/database/DATABASE_DESIGN.md`](../database/DATABASE_DESIGN.md) | Not found (pending upload) |
-| ERD | [`docs/database/ERD.md`](../database/ERD.md) | Not found (pending upload) |
-| Domain-to-Database Traceability | [`docs/database/DOMAIN_TO_DATABASE_TRACEABILITY.md`](../database/DOMAIN_TO_DATABASE_TRACEABILITY.md) | Not found (pending upload) |
-| Database DDL | [`docs/database/ddl/`](../database/ddl/) | Not found (pending upload) |
+| Domain Model | [`docs/domain/DOMAIN_MODEL.md`](../domain/DOMAIN_MODEL.md) | Baseline 0.2.0 |
+| Aggregate Catalog | [`docs/domain/AGGREGATE_CATALOG.md`](../domain/AGGREGATE_CATALOG.md) | Baseline 0.2.0 |
+| Domain Relationships | [`docs/domain/DOMAIN_RELATIONSHIPS.md`](../domain/DOMAIN_RELATIONSHIPS.md) | Baseline 0.2.0 |
+| Domain Events & Commands | [`docs/domain/DOMAIN_EVENTS_AND_COMMANDS.md`](../domain/DOMAIN_EVENTS_AND_COMMANDS.md) | Draft 0.4.0; API-01 direction accepted |
+| State Machine Backlog | [`docs/domain/STATE_MACHINE_BACKLOG.md`](../domain/STATE_MACHINE_BACKLOG.md) | Open issues 0.1.0 |
+| Checkout State Machines | [`docs/domain/CHECKOUT_STATE_MACHINES.md`](../domain/CHECKOUT_STATE_MACHINES.md) | Draft 0.14.4 |
+| Database Design | [`docs/database/DATABASE_DESIGN.md`](../database/DATABASE_DESIGN.md) | Historical v2.0.0; superseded on conflicts with PRS v1.2.0 |
+| Data Dictionary | [`docs/database/DATA_DICTIONARY.md`](../database/DATA_DICTIONARY.md) | Uploaded |
+| Database Flows | [`docs/database/DATABASE_FLOWS.md`](../database/DATABASE_FLOWS.md) | Uploaded |
+| ERD | [`docs/database/ERD.md`](../database/ERD.md) | Uploaded |
+| Requirement-to-Data Traceability | [`docs/database/REQUIREMENT_DATA_TRACEABILITY.md`](../database/REQUIREMENT_DATA_TRACEABILITY.md) | Uploaded (the earlier expected name `DOMAIN_TO_DATABASE_TRACEABILITY.md` was not in the package) |
+| Database Open Decisions | [`docs/database/OPEN_DECISIONS.md`](../database/OPEN_DECISIONS.md) | Uploaded (DB-OD-01 … DB-OD-10) |
+| Database DDL | [`docs/database/ddl/`](../database/ddl/) | Uploaded (7 scripts, 46 tables) |
 | DevOps Architecture & Runbooks | [`docs/devops/`](../devops/) | Planned |
 
 If these documents already exist elsewhere, they SHOULD be placed at the locations above, or this table SHOULD be updated to point to their actual locations.
@@ -248,7 +256,8 @@ seatflow/
 ├── docs/
 │   ├── README.md                      # Documentation index (Implemented)
 │   ├── product/
-│   │   ├── PRD.md
+│   │   ├── PROJECT_CONTEXT.md
+│   │   ├── PRS.md
 │   │   ├── user-stories/
 │   │   └── use-cases/
 │   ├── architecture/
@@ -260,12 +269,18 @@ seatflow/
 │   │   ├── DOMAIN_MODEL.md
 │   │   ├── AGGREGATE_CATALOG.md
 │   │   ├── DOMAIN_RELATIONSHIPS.md
-│   │   └── DOMAIN_EVENTS_AND_COMMANDS.md
-│   ├── database/
+│   │   ├── DOMAIN_EVENTS_AND_COMMANDS.md
+│   │   ├── STATE_MACHINE_BACKLOG.md
+│   │   └── CHECKOUT_STATE_MACHINES.md
+│   ├── database/                      # Database Design v2.0.0 (uploaded)
+│   │   ├── README.md
 │   │   ├── DATABASE_DESIGN.md
+│   │   ├── DATA_DICTIONARY.md
+│   │   ├── DATABASE_FLOWS.md
+│   │   ├── REQUIREMENT_DATA_TRACEABILITY.md
+│   │   ├── OPEN_DECISIONS.md
 │   │   ├── ERD.md
-│   │   ├── DOMAIN_TO_DATABASE_TRACEABILITY.md
-│   │   └── ddl/                       # Reference DDL (design artifact; Flyway is the runtime source)
+│   │   └── ddl/                       # One reference script per service database; Flyway is the runtime source
 │   ├── api/                           # REST conventions, Problem Details catalog, gateway routing docs
 │   ├── engineering/
 │   │   ├── LOCAL_SETUP.md
@@ -474,9 +489,9 @@ The diagram shows **allowed integration paths**, not a final event flow. The exa
 | Style | Use when | Rules | Status |
 |---|---|---|---|
 | **External REST** (client → Nginx → Gateway → service) | All client requests | Versioned under `/api/v1/...`; JWT required except for public endpoints; idempotency key required on unsafe operations that can be retried by clients (e.g., hold, checkout, payment) | Planned |
-| **Internal REST** (service → service) | A service needs an immediate, consistent answer from another service's data (validation, lookup) | Direct call on the internal Docker network, **not** through the public gateway; strict timeouts; retries only for idempotent calls; circuit breaker; never chain more than 2 synchronous hops | Planned (style); call graph pending verification |
-| **Kafka events** | Notify other contexts that something happened; drive saga steps; build local read models | Published only via Transactional Outbox; consumed with Inbox de-duplication; keyed by aggregate ID for ordering; at-least-once delivery assumed | Planned |
-| **Kafka commands** | Asynchronous saga step commands orchestrated by `order-service` ([ADR-0003](./adr/ADR-0003-orchestrated-checkout-saga.md)) | Same Outbox/Inbox reliability rules; exact command names verified against `DOMAIN_EVENTS_AND_COMMANDS.md` | Planned |
+| **Internal REST** (service → service) | A service sends a command, or needs a lookup/recovery query ([ADR-0011](./adr/ADR-0011-rest-commands-and-kafka-events.md)) | Direct call on the internal Docker network, **not** through the public gateway; each command has an idempotency key; `202 Accepted` means accepted, not completed; a timeout is retried with the same key and is not treated as business failure; circuit breaker; never chain more than 2 synchronous hops | Accepted for MVP commands |
+| **Kafka events** | Notify other contexts that something happened; report command results; build local read models | Published only via Transactional Outbox; consumed with Inbox de-duplication; keyed by aggregate ID for ordering; at-least-once delivery assumed; `event_id`, `schema_version`, `correlation_id`, `causation_id` | Accepted for MVP results |
+| **Kafka commands** | Not used for MVP checkout | Kafka request-reply does not replace REST commands ([ADR-0011](./adr/ADR-0011-rest-commands-and-kafka-events.md)) | Rejected for MVP |
 
 **Rules of thumb**
 
@@ -487,20 +502,23 @@ The diagram shows **allowed integration paths**, not a final event flow. The exa
 ### 3.4 Service Boundaries & Ownership Rules
 
 1. Each service exclusively owns its aggregates and its database. Other services reference them **by ID only** (e.g., `showId`, `seatId`). Foreign references are opaque values, not foreign keys.
-2. **Seat ownership** (held / reserved / available) is decided **only** by the Reservation Service inside `reservation_db` using **optimistic concurrency (`@Version`) + DB constraints**, paired with **lazy expiry checks + scheduled sweeps** ([ADR-0004](./adr/ADR-0004-seat-concurrency-and-hold-expiration.md)). Redis MUST NOT be the authority.
-3. The **checkout saga** is **orchestrated** by the Order Service over Kafka using Outbox/Inbox guarantees ([ADR-0003](./adr/ADR-0003-orchestrated-checkout-saga.md)).
-4. The **Payment Service** wraps the simulated provider behind an outbound port, so a real provider could replace it without touching the domain.
-5. **Cross-context reference data** on hot paths (show seat inventory & tier context in Reservation; gate/show metadata in Ticket) is materialized asynchronously via **Kafka event snapshots / local projections** when shows/venues are published ([ADR-0005](./adr/ADR-0005-event-driven-context-snapshots-and-projections.md)), avoiding runtime REST chains.
+2. **Seat ownership** is decided **only** by the Reservation Service inside `reservation_db`. A hold locks the requested `show_seats` rows with `SELECT ... FOR UPDATE` in deterministic order, evaluates expiry from `reservations.expires_at`, and commits all requested seats or none ([ADR-0006](./adr/ADR-0006-seat-locking-aligned-with-database-design.md)). Seat states are `AVAILABLE`, `HELD`, `BOOKED`, and `BLOCKED`. Redis MUST NOT be the authority.
+3. The **checkout saga** is **orchestrated** by the Order Service. Seats stay `HELD` until capture succeeds ([ADR-0010](./adr/ADR-0010-checkout-hold-expire-cancel-and-ticket-issue.md)). Order sends REST commands; participants publish Kafka result events ([ADR-0011](./adr/ADR-0011-rest-commands-and-kafka-events.md)).
+4. The **Payment Service** wraps the simulated provider behind an outbound port. Payment has authorize, capture, and void attempts. A timeout is reconciled before seats are released.
+5. **Show publication:** Event reads the immutable layout from Venue and sends a provisioning snapshot to Reservation, which creates `show_seats` without calling Event or Venue ([ADR-0012](./adr/ADR-0012-event-driven-provisioning-snapshot.md)). Sale eligibility is checked against the local, versioned `show_sale_controls` projection. A hold itself does not call Event or Venue ([ADR-0007](./adr/ADR-0007-show-publication-and-sale-control-projection.md)).
 6. The **API Gateway** MAY validate JWT signatures and expiry, enforce coarse route-level role checks, apply rate limits, and propagate correlation headers. It MUST NOT orchestrate calls, aggregate domain data, or contain domain rules. Fine-grained authorization (e.g., "this organizer owns this event") is enforced inside services.
 
-**Expected service interactions (pending verification against `DOMAIN_RELATIONSHIPS.md`).** The interactions below are inferred only from the stated responsibilities. They are listed so they can be confirmed or corrected; they are not design decisions.
+**Service interactions confirmed by Database Design v2.0.0.** Domain relationship documents are still pending, so event names beyond those written in the database flows remain unverified.
 
-| Consumer | Needs from | Likely reason |
+| From | To | Interaction |
 |---|---|---|
-| Reservation | Event, Venue | Show and ticket-tier context; seat layout for a show |
-| Order | Reservation, Payment, Ticket | Checkout saga steps |
-| Ticket | Order / Reservation, Venue | Issue tickets for completed orders; gate context for check-in |
-| All services | Identity | User identity (normally via JWT claims, not runtime calls) |
+| Event | Venue, Identity | Validate venue/layout references; organizer membership is stored in `event_db` against an Identity `user_id` |
+| Event | Venue | API read of the layout version before provisioning |
+| Event | Reservation | REST provision command with a snapshot; later sale-control events for `show_sale_controls` ([ADR-0012](./adr/ADR-0012-event-driven-provisioning-snapshot.md)) |
+| Reservation | Event | Kafka event with the provisioning result |
+| Order | Reservation, Payment | REST commands for checkout actions; Kafka events return the results ([ADR-0011](./adr/ADR-0011-rest-commands-and-kafka-events.md)) |
+| Order | Ticket | `order.confirmed` through the outbox; Ticket issues tickets idempotently and publishes the result |
+| Ticket | Event, Venue, Identity | Check-in authorization for staff, show, and gate context |
 
 ### 3.5 Standard Service Package Structure (DDD + Hexagonal)
 
@@ -625,10 +643,12 @@ All services keep the same **top-level** packages so that contributors can find 
 | Inbox / Idempotent consumer | Every event-consuming service | Processed `eventId`s are stored in an inbox table in the same transaction as the side effect; duplicates are skipped. | Planned |
 | Idempotency keys (API) | Client-retriable unsafe endpoints | `Idempotency-Key` header; the stored response is replayed for duplicates; stored in the service's own DB. | Planned |
 | Saga | Order Service (checkout) | Orchestrated multi-step process over Kafka with explicit compensations and timeouts ([ADR-0003](./adr/ADR-0003-orchestrated-checkout-saga.md)). | Planned |
-| Hold expiry | Reservation Service | Lazy expiry evaluation during reads/writes + scheduled background sweep ([ADR-0004](./adr/ADR-0004-seat-concurrency-and-hold-expiration.md)). | Planned |
+| Seat row locks | Reservation Service | `SELECT ... FOR UPDATE` in deterministic seat-id order; all-or-nothing hold ([ADR-0006](./adr/ADR-0006-seat-locking-aligned-with-database-design.md)). | Planned |
+| Hold expiry | Reservation Service | Lazy expiry check inside the hold transaction, plus a worker that releases a seat only if it still belongs to the expiring reservation. Initial hold is 10 minutes, with one extension of up to 5 minutes. A reservation in `RECONCILIATION_REQUIRED` is not released only because the hold time passed. | Planned |
+| Payment reconciliation | Payment and Order | `UNKNOWN` capture outcome moves the saga to `RECONCILIATION_REQUIRED` ([ADR-0008](./adr/ADR-0008-checkout-saga-steps-from-database-flows.md)). | Planned |
 | Timeouts / retries / circuit breaker | Internal REST clients | Resilience4j (Proposed); retries only on idempotent operations, with exponential backoff and jitter. | Proposed |
 | Dead-letter topics | Kafka consumers | Poison messages go to `<topic>.dlt` after bounded retries; alert on DLT growth. | Proposed |
-| Optimistic locking | Aggregates with concurrent updates | `@Version` + DB constraints on seat inventory and contended entities ([ADR-0004](./adr/ADR-0004-seat-concurrency-and-hold-expiration.md)), translated to `409 Conflict`. | Planned |
+| Version column | `shows`, `checkout_sagas` | These tables already define `version`. Seat allocation does not use `@Version`. | Planned |
 
 ### 3.9 Service Port Allocation (Proposed, local development)
 
@@ -771,7 +791,16 @@ Rules:
 
 **Physical topology (MVP, Proposed):** one PostgreSQL server hosting 7 logical databases. Each database has its **own DB user** with privileges only on that database. This gives logical isolation at low operating cost; physical separation is Future ([OQ-07](#133-open-questions)).
 
-Table-level design (tables, columns, constraints, indexes) is defined in `DATABASE_DESIGN.md`, `ERD.md`, and the DDL. These documents are pending verification and are **not** redefined here.
+Table-level design is defined in [`DATABASE_DESIGN.md`](../database/DATABASE_DESIGN.md), [`DATA_DICTIONARY.md`](../database/DATA_DICTIONARY.md), [`ERD.md`](../database/ERD.md), and [`ddl/`](../database/ddl/). The baseline has 46 tables. This blueprint does not repeat column definitions.
+
+Notable rules taken from that baseline:
+
+- `show_seats` is per-show inventory. `venue_seats` is the physical seat in an immutable layout version.
+- Price is snapshotted onto `show_seats`, `reservation_items`, and `order_items`.
+- QR credentials store `token_hash` only.
+- A successful check-in is unique per ticket.
+- One payment intent exists per order.
+- Identity stores hashed refresh-token sessions. Token format and lifetime are still [OQ-22](#133-open-questions).
 
 ### 5.2 Ownership Rules
 
@@ -800,9 +829,9 @@ backend/<service>/src/main/resources/db/migration/
 | Backward compatibility | Use **expand → migrate → contract** so the previous application version keeps working during rollout and rollback. |
 | Seed data | Reference data MAY be in migrations; demo data is loaded through public APIs (`scripts/dev-up.sh --seed`), not production migrations. |
 | Testing | Migrations run in integration tests against real PostgreSQL (Testcontainers – Proposed). |
-| Design traceability | Changes to schema MUST be reflected in `docs/database/` and `DOMAIN_TO_DATABASE_TRACEABILITY.md`. |
+| Design traceability | Changes to schema MUST be reflected in `docs/database/` and [`REQUIREMENT_DATA_TRACEABILITY.md`](../database/REQUIREMENT_DATA_TRACEABILITY.md). |
 
-`docs/database/ddl/` is a **design artifact**. At runtime, Flyway migrations are the source of truth. If they diverge, it is a defect to be fixed in the docs.
+`docs/database/ddl/` is the v2.0.0 **design artifact**, not a Flyway history. At runtime, Flyway migrations are the source of truth. If they diverge, the design documents must be updated. Known DDL gaps are listed in [Section 13.3](#133-open-questions) and MUST be resolved before those scripts are copied into migrations.
 
 ---
 
@@ -839,19 +868,20 @@ contracts/
 
 ### 6.3 Event Contracts (AsyncAPI + JSON Schema)
 
-**No business events are defined in this blueprint.** The event catalog MUST be derived from `DOMAIN_EVENTS_AND_COMMANDS.md` (pending verification). This section defines only the technical conventions.
+**This blueprint does not define the event catalog.** Checkout events, topics, and the envelope come from [`DOMAIN_EVENTS_AND_COMMANDS.md`](../domain/DOMAIN_EVENTS_AND_COMMANDS.md). Names and topics for the provisioning result and sale-control events are not final yet. This section defines only the technical conventions.
 
-#### Event Envelope (technical, Proposed)
+#### Event Envelope
 
 | Field | Type | Description |
 |---|---|---|
 | `eventId` | UUID | Unique per event; used for inbox de-duplication |
 | `eventType` | string | Fully qualified event name (see naming) |
-| `eventVersion` | integer | Schema major version |
+| `schemaVersion` | string | Semantic version of the event schema, for example `"1.0.0"` |
 | `occurredAt` | ISO-8601 timestamp (UTC) | When the domain fact happened |
 | `producer` | string | Producing service name |
 | `aggregateType` | string | Aggregate type that raised the event |
-| `aggregateId` | string | Aggregate identifier; also the Kafka message key |
+| `aggregateId` | string | Aggregate identifier |
+| `aggregateVersion` | integer | Aggregate version; used to detect stale or out-of-order events |
 | `correlationId` | string | Business flow correlation (e.g., one checkout) |
 | `causationId` | string | ID of the command/event that caused this event |
 | `payload` | object | Event-specific data, defined by its own schema |
@@ -862,14 +892,14 @@ The W3C `traceparent` is carried in Kafka **headers**, not in the payload.
 
 | Element | Convention | Example (placeholder) |
 |---|---|---|
-| Event type | `<context>.<aggregate>.<past-tense-fact>` (lowercase, dot-separated) | `<context>.<aggregate>.<fact>` |
-| Topic | `seatflow.<context>.<aggregate>.v<major>` – one topic per aggregate stream | `seatflow.<context>.<aggregate>.v1` |
-| Dead-letter topic | `<topic>.dlt` | `seatflow.<context>.<aggregate>.v1.dlt` |
+| Event type | `<subject>.<past-tense-fact>` (lowercase, words joined with `-`) | `payment.captured` |
+| Topic | `seatflow.<context>.events` – one topic per producing context | `seatflow.payment.events` |
+| Dead-letter topic | `<topic>.dlt` | `seatflow.payment.events.dlt` |
 | Consumer group | `<consumer-service>.<purpose>` | `<service>.<purpose>` |
-| Message key | `aggregateId` | – |
+| Message key | Defined per topic in the event contract | `paymentIntentId` |
 | Schema file | `<event-name>.v<major>.json` | – |
 
-Rationale: one topic per aggregate preserves per-aggregate ordering via the message key, while keeping the number of topics manageable.
+Rationale: one topic per producing context keeps the number of topics small. Ordering is guaranteed only within a partition, so related events share a message key.
 
 ### 6.4 API Versioning
 
@@ -1117,7 +1147,7 @@ Rules: no secrets in Git, images, or frontend bundles; `.env.example` contains o
 | **Architecture** | Layer dependency rules, naming, no JPA in domain, no cross-service imports | `backend/<svc>/src/test` | ArchUnit | `backend-ci.yml` (every PR) | Proposed |
 | **Contract** | Provider API vs OpenAPI; event payloads vs JSON Schema; consumer expectations | `backend/<svc>/src/test` + `contracts/` | Spring Cloud Contract or Pact ([OQ-16](#133-open-questions)), JSON Schema validator | `integration-tests.yml` (every PR) | Proposed |
 | **Frontend unit/component** | Components, hooks, stores | `frontend/src/**` | TBD ([OQ-12](#133-open-questions)) | `frontend-ci.yml` (every PR) | Proposed |
-| **E2E** | Critical user journeys across services via the gateway | `tests/e2e/` | TBD browser/API E2E tool ([OQ-12](#133-open-questions)) | Staging after deploy; nightly | Proposed |
+| **E2E** | Critical user journeys across services via the gateway, including PRS scenarios AT-01 … AT-12 where they are end-to-end | `tests/e2e/` | Playwright (PRS section 9) | Staging after deploy; nightly | Planned |
 | **Smoke & Health** | Readiness endpoints + minimal happy-path API calls | `scripts/health-check.sh` + `tests/e2e/` | Shell/HTTP + smoke suite | `deploy-staging.yml` (every deploy) | Planned |
 | **Load / Performance** | Seat contention, browse spike, checkout throughput | `tests/performance/k6/` | **k6** | On demand / pre-release against staging | Planned |
 | **Resilience** | Broker outage, slow DB, service crash during saga, duplicate message delivery | `tests/resilience/` | Toxiproxy (Testcontainers module) and/or Docker fault injection | On demand / nightly | Proposed |
@@ -1383,7 +1413,7 @@ Each phase has deliverables and **exit criteria**. A phase is complete only when
 | Deliverables | Exit criteria |
 |---|---|
 | `docker-compose.yml` + `docker-compose.dev.yml` + `infrastructure/{databases,kafka,redis}/` + `scripts/dev-up.sh` | `scripts/dev-up.sh` brings up PostgreSQL (7 DBs + users), Kafka (declared topics), and Redis cleanly |
-| Flyway baseline migrations derived from the DDL | Each service migrates its own DB on a clean start; schema matches `DATABASE_DESIGN.md` |
+| Flyway baseline migrations derived from the DDL, after OQ-25, OQ-26, and OQ-28 are resolved | Each service migrates its own DB on a clean start; schema matches `DATABASE_DESIGN.md` |
 | Outbox/inbox/idempotency tables and technical infrastructure | Integration tests prove outbox publish and inbox de-duplication |
 
 ### Phase 5 – Core Business Implementation
@@ -1391,8 +1421,8 @@ Each phase has deliverables and **exit criteria**. A phase is complete only when
 | Deliverables | Exit criteria |
 |---|---|
 | Identity, Event, Venue use cases (MVP stories) | Contract and integration tests pass |
-| Reservation: seat inventory, holds, expiry, reservations | Concurrency test proves no double-booking; expiry test passes |
-| Order: checkout saga; Payment: simulated provider; Ticket: issuance, QR credential, check-in | All saga success and failure branches from the domain docs are tested; idempotency tests pass |
+| Reservation: provisioning, `show_sale_controls`, holds with row locks, expiry, confirmation | Concurrent hold test against PostgreSQL proves no double-booking; a stale expiry worker does not release a newer hold |
+| Order: checkout saga; Payment: authorize, capture, `UNKNOWN` reconciliation; Ticket: issuance from `order.confirmed`, hashed QR, single-use check-in | Saga states match `checkout_sagas`; a timeout does not release seats; duplicate `order.confirmed` issues one ticket per order item |
 | End-to-end happy path via gateway | API-level E2E test passes locally |
 
 ### Phase 6 – Frontend Integration
@@ -1447,7 +1477,7 @@ These come from the project's agreed architecture. Each SHOULD be captured as an
 | AD-02 | 7 data-owning microservices: Identity, Event, Venue, Reservation, Order, Payment, Ticket | Planned |
 | AD-03 | Database-per-Service on PostgreSQL; no shared database, no cross-DB foreign keys | Planned |
 | AD-04 | Spring Cloud Gateway as API Gateway with no business logic | Planned |
-| AD-05 | REST for synchronous interactions; Kafka for asynchronous events; Kafka not used for everything | Planned |
+| AD-05 | REST for commands; Kafka for domain events and command results ([ADR-0011](./adr/ADR-0011-rest-commands-and-kafka-events.md)) | Planned |
 | AD-06 | Transactional Outbox/Inbox, idempotency, and Saga for reliability | Planned |
 | AD-07 | Redis for cache and rate limiting only; never the source of truth for seat ownership | Planned |
 | AD-08 | DDD (strategic + proportionate tactical) and Hexagonal Architecture inside services | Planned |
@@ -1458,9 +1488,10 @@ These come from the project's agreed architecture. Each SHOULD be captured as an
 | AD-13 | Prometheus, Grafana, Loki, OpenTelemetry + Tempo for observability | Planned |
 | AD-14 | k6 for load testing; Trivy and Dependabot for security scanning; Flyway for migrations | Planned |
 | AD-15 | Backend build & runtime: **Maven + Java 21 LTS + Spring Boot 3.4.x / Spring Cloud 2024.0.x** ([ADR-0002](./adr/ADR-0002-backend-build-and-runtime-stack.md)) | Planned |
-| AD-16 | **Orchestrated Checkout Saga** in `order-service` over Kafka with Outbox/Inbox ([ADR-0003](./adr/ADR-0003-orchestrated-checkout-saga.md)) | Planned |
-| AD-17 | **Seat concurrency & hold expiry**: PostgreSQL `@Version` optimistic locking + DB constraints + lazy expiry check & scheduled sweep ([ADR-0004](./adr/ADR-0004-seat-concurrency-and-hold-expiration.md)) | Planned |
-| AD-18 | **Event-driven snapshots & local projections** on show publish / venue updates for `reservation-service` and `ticket-service` ([ADR-0005](./adr/ADR-0005-event-driven-context-snapshots-and-projections.md)) | Planned |
+| AD-16 | **Orchestrated Checkout Saga** in `order-service` ([ADR-0003](./adr/ADR-0003-orchestrated-checkout-saga.md)); seats stay held until capture ([ADR-0010](./adr/ADR-0010-checkout-hold-expire-cancel-and-ticket-issue.md)); REST commands and Kafka events ([ADR-0011](./adr/ADR-0011-rest-commands-and-kafka-events.md)) | Planned |
+| AD-17 | **Seat concurrency**: `SELECT ... FOR UPDATE` in deterministic order, database-time expiry, ownership-checked release ([ADR-0006](./adr/ADR-0006-seat-locking-aligned-with-database-design.md)). Supersedes the earlier `@Version` proposal. | Planned |
+| AD-18 | **Show provisioning and sale-control projection** ([ADR-0007](./adr/ADR-0007-show-publication-and-sale-control-projection.md), amended by [ADR-0012](./adr/ADR-0012-event-driven-provisioning-snapshot.md)). Event sends the snapshot; Reservation does not call back. | Planned |
+| AD-19 | **Database Design v2.0.0** is the current schema baseline: 7 databases, 46 tables, no cross-database foreign keys | Planned (design uploaded; not migrated) |
 
 ### 13.2 Decisions Proposed by This Blueprint (require approval)
 
@@ -1471,7 +1502,7 @@ These come from the project's agreed architecture. Each SHOULD be captured as an
 | PD-03 | Single frontend app with three route areas | 4.1 |
 | PD-04 | One PostgreSQL server with 7 logical DBs and per-service users for MVP | 5.1 |
 | PD-05 | Flyway naming `V<NNN>__<desc>.sql`, expand/contract migrations | 5.3 |
-| PD-06 | Topic per aggregate `seatflow.<context>.<aggregate>.v<major>`, technical event envelope, JSON Schema in Git | 6.3 |
+| PD-06 | Topic per producing context `seatflow.<context>.events`, technical event envelope, JSON Schema in Git | 6.3 |
 | PD-07 | URI-based API versioning `/api/v1` | 6.4 |
 | PD-08 | Trunk-based development, Conventional Commits, squash merge | 11 |
 | PD-09 | Image tags by git SHA, deploy by digest, promotion without rebuild | 8.4–8.5 |
@@ -1482,18 +1513,18 @@ These come from the project's agreed architecture. Each SHOULD be captured as an
 
 | ID | Question | Impact | Blocks phase |
 |---|---|---|---|
-| **OQ-01** | **Upload existing source documents (`PRD.md`, `SYSTEM_ARCHITECTURE.md`, domain & database docs, user stories, use cases, DDL) into `docs/`** so this blueprint and ADRs 0003–0005 can be reconciled against exact entity/event names and TTL parameters. | All sections marked "pending verification" | 2 |
+| **OQ-01** | Product context, PRS v1.0.0, and Database Design v2.0.0 are uploaded. **Still missing:** user stories, use cases, `SYSTEM_ARCHITECTURE.md`, and the domain documents. Hold TTL is still not stated in the PRS. | Event names and remaining product rules | 2 |
 | OQ-02 | Final list of aggregates per service (from `AGGREGATE_CATALOG.md`)? | Package structure, schemas | 3 |
 | OQ-03 | Event serialization: JSON + JSON Schema (proposed) vs Avro/Protobuf + schema registry? | Contracts, tooling | 2 |
-| ~~OQ-04~~ | **Resolved ([ADR-0003](./adr/ADR-0003-orchestrated-checkout-saga.md)):** Orchestration in `order-service` via Kafka commands/events. *(Exact timeout values & event names pending OQ-01 upload.)* | — | Resolved |
-| ~~OQ-05~~ | **Resolved ([ADR-0004](./adr/ADR-0004-seat-concurrency-and-hold-expiration.md)):** Optimistic locking (`@Version`) + DB constraints + lazy check & scheduled sweep. *(Exact Hold TTL pending OQ-01 upload.)* | — | Resolved |
-| ~~OQ-06~~ | **Resolved ([ADR-0005](./adr/ADR-0005-event-driven-context-snapshots-and-projections.md)):** Snapshot/projection via Kafka events on show publish & venue updates. *(Organizer ↔ Identity mapping pending OQ-01 upload.)* | — | Resolved |
+| ~~OQ-04~~ | **Resolved for orchestration ownership ([ADR-0003](./adr/ADR-0003-orchestrated-checkout-saga.md), [ADR-0008](./adr/ADR-0008-checkout-saga-steps-from-database-flows.md)).** Transport is REST commands plus Kafka events ([ADR-0011](./adr/ADR-0011-rest-commands-and-kafka-events.md)). Exact timeout values and remaining event names still need the domain catalog. | — | Resolved |
+| ~~OQ-05~~ | **Resolved ([ADR-0006](./adr/ADR-0006-seat-locking-aligned-with-database-design.md)):** Pessimistic row locks per the database baseline. ADR-0004 is superseded. Hold TTL is still undefined. | — | Resolved |
+| ~~OQ-06~~ | **Resolved ([ADR-0007](./adr/ADR-0007-show-publication-and-sale-control-projection.md), [ADR-0012](./adr/ADR-0012-event-driven-provisioning-snapshot.md)):** Event sends a provisioning snapshot to Reservation; holds use the local sale-control projection. Organizer membership lives in `event_db`. ADR-0005 is superseded. | — | Resolved |
 | OQ-07 | Physical database topology for staging/production: one PostgreSQL server (proposed) vs one per service? | Infra cost, isolation | 4 |
 | OQ-08 | Run Flyway at application startup vs as a separate pre-deploy step/job? | Deploy pipeline, rollback | 4 |
 | ~~OQ-09~~ | **Resolved ([ADR-0002](./adr/ADR-0002-backend-build-and-runtime-stack.md)):** Apache Maven with standalone service `pom.xml` builds. | — | Resolved |
 | ~~OQ-10~~ | **Resolved ([ADR-0002](./adr/ADR-0002-backend-build-and-runtime-stack.md)):** Java 21 LTS + Spring Boot 3.4.x / Spring Cloud 2024.0.x. | — | Resolved |
 | OQ-11 | Allow a technical-only BOM/starter (logging, tracing, outbox infrastructure) vs keep each `backend/<service>` 100% standalone to avoid coupling? | Coupling vs duplication | 3 |
-| OQ-12 | Frontend libraries not yet agreed: router (React Router vs TanStack Router), unit/component test runner, API mocking, E2E tool, form library, UI component library, OpenAPI type generator, linter/formatter | Frontend structure, CI | 6 |
+| OQ-12 | PRS section 9 names Playwright for end-to-end tests. Still open: router, unit/component test runner, API mocking, form library, UI component library, OpenAPI type generator, linter/formatter | Frontend structure, CI | 6 |
 | OQ-13 | Frontend runtime configuration: build-time `VITE_*` per environment vs runtime config file (needed for "build once, promote" images)? | Frontend image promotion | 6–7 |
 | OQ-14 | Pagination style (offset vs cursor) and standard list response shape? | Contracts | 2 |
 | OQ-15 | Telemetry agents: OTel Java agent vs Micrometer Tracing; log shipper (Grafana Alloy vs Promtail vs Docker Loki driver)? | Observability setup | 8 |
@@ -1504,17 +1535,29 @@ These come from the project's agreed architecture. Each SHOULD be captured as an
 | OQ-20 | Server-side secrets: GitHub Environment secrets rendered by Ansible vs Ansible Vault vs both? | CD, security | 7 |
 | OQ-21 | Alerting: Grafana Alerting vs Prometheus Alertmanager; notification channel (email, Discord, Telegram, Slack)? | Operations | 8 |
 | OQ-22 | Authentication details: token format/lifetime, refresh tokens, signing algorithm and key rotation; where JWT is validated (gateway only vs gateway + services – proposed both)? | Identity, gateway, all services | 3 |
-| OQ-23 | QR credential design: signed token (e.g., JWT/HMAC) vs opaque ID; offline verification required at check-in? | Ticket Service, frontend check-in | 5 |
+| ~~OQ-23~~ | **Resolved by the database baseline:** the QR value is an opaque random token; `ticket_qr_credentials` stores only `token_hash`. Offline verification is not described and stays out of this decision. | — | Resolved |
 | OQ-24 | Performance targets (concurrent users, holds/second, p95 latency) to define load test pass criteria? | Load testing, capacity | 8 |
+| OQ-25 | `reservation_db` has `outbox_events` but no `inbox_messages`, while Reservation consumes sale-control events. Add an inbox table before Flyway? | Idempotent consumption | 4 |
+| ~~OQ-26~~ | **Resolved by Decision Log:** a seat may be held again after expiry or cancellation. v2.1.0 must drop `UNIQUE (reservation_items.show_seat_id)` and enforce one `ACTIVE` ticket per show seat with a partial unique index. The v2.0.0 DDL is not updated yet. | — | Resolved |
+| ~~OQ-27~~ | **Resolved ([ADR-0011](./adr/ADR-0011-rest-commands-and-kafka-events.md)):** REST commands from Order to Reservation and Payment; Kafka events for results. Kafka request-reply is not used in the MVP. | — | Resolved |
+| OQ-28 | `event_staff_assignments` uses `UNIQUE (event_id, show_id, user_id, staff_role)` while `show_id` is nullable. In PostgreSQL, NULL values do not collide, so an event-wide assignment can be inserted twice. Use `UNIQUE NULLS NOT DISTINCT` or split the constraint? | Staff authorization data | 4 |
+| ~~OQ-29~~ | **Resolved:** OD-01 … OD-09 are CLOSED in the Decision Log. DB-OD items that conflict with those decisions are superseded until DDL v2.1.0. | — | Resolved |
+| ~~OQ-30~~ | **Resolved:** Reservation `ACTIVE` and Show Seat `HELD` are different states. | — | Resolved |
+| ~~OQ-31~~ | **Resolved:** Order uses `PENDING_PAYMENT`, `PAYMENT_PROCESSING`, `CONFIRMED`, `PAYMENT_FAILED`, `EXPIRED`, `CANCELLED`, `COMPENSATING`, `COMPENSATED`. | — | Resolved |
+| ~~OQ-32~~ | **Resolved:** Payment Intent and Payment Attempt have separate state sets. `UNKNOWN` belongs to the attempt; `REQUIRES_RECONCILIATION` belongs to the intent. | — | Resolved |
+| ~~OQ-33~~ | **Resolved:** hold 10 minutes, one extension of up to 5 minutes. | — | Resolved |
+| ~~OQ-34~~ | **Resolved:** seats stay `HELD` after authorize until capture succeeds; expire and cancel update Reservation and Order separately; Order becomes `CONFIRMED` only after `payment.captured` and `reservation.confirmed`, then Ticket Service consumes `order.confirmed`. See Decision Log section 6. | — | Resolved |
 
 ### 13.4 Architecture Risks
 
 | ID | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|---|
-| R-01 | Blueprint diverges from domain/database docs (not yet available) | High | High | Reconcile in Phase 2 (OQ-01); domain docs take precedence |
+| R-01 | Domain documents and DDL v2.1.0 are still missing | High | High | Write use cases and the domain model before schema v2.1.0 |
+| R-12 | v2.0.0 unique constraints still block resale of an expired seat | High | Critical | Do not generate Flyway from v2.0.0; apply the Decision Log constraints in v2.1.0 |
 | R-02 | Scope too large for a solo/portfolio timeline (7 services + full DevOps stack) | High | High | Strict phase exit criteria; deliver a vertical slice (customer happy path) early; keep Phase 9 optional |
 | R-03 | Distributed monolith: excessive synchronous REST chains between services | Medium | High | Max 2 synchronous hops; event-fed projections; review call graph in ADRs |
-| R-04 | Double-booking under load due to incorrect locking or relying on cache | Medium | Critical | AD-07; concurrency tests and k6 contention scenario as release gates |
+| R-04 | Double-booking under load due to incorrect locking or relying on cache | Medium | Critical | ADR-0006 row locks; PostgreSQL concurrency tests and a k6 contention scenario as release gates |
+| R-11 | Flyway copied from the v2.0.0 DDL before OQ-25, OQ-26, and OQ-28 are fixed | High | High | Resolve those items, then create migrations; do not treat the DDL scripts as the migration history |
 | R-05 | Accidental introduction of a shared business library across `backend/*` services | Medium | Medium | Code ownership + review checklist + ArchUnit rule banning cross-service/shared domain packages |
 | R-06 | Resource limits: 7 JVMs + Kafka + PostgreSQL + observability on small VMs | High | Medium | JVM memory tuning, container limits, right-sized VM (OQ-18), optional observability profile locally |
 | R-07 | Contract drift between frontend, services, and specs | Medium | Medium | Contract-first, generated types, CI diff checks |

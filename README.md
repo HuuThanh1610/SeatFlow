@@ -4,7 +4,7 @@
 
 SeatFlow is an enterprise-style microservices portfolio project designed around a core distributed-systems challenge: **selling specific venue seats under high contention without double-booking**, while keeping multi-step checkout (`hold → reserve → pay → issue QR ticket → gate check-in`) consistent across independent bounded contexts.
 
-> **Project Status:** Phase 1 – Repository & Architecture Foundation (`v0.2`). Application services and infrastructure configurations are currently **Planned** and tracked in the [Implementation Roadmap](docs/architecture/PROJECT_REPOSITORY_BLUEPRINT.md#12-implementation-roadmap).
+> **Project Status:** Product baseline is [`docs/product/PRS.md`](docs/product/PRS.md) v1.2.0 plus [`docs/product/DECISION_LOG.md`](docs/product/DECISION_LOG.md). Database Design v2.0.0 is historical where it conflicts. Application services remain **Planned**.
 
 ---
 
@@ -19,6 +19,29 @@ SeatFlow is an enterprise-style microservices portfolio project designed around 
 ---
 
 ## System Landscape
+
+```mermaid
+flowchart TB
+    web["Web Frontend<br/>React + TypeScript"] --> nginx["Nginx"] --> gw["API Gateway"]
+
+    gw --> idn["Identity"] & evt["Event"] & ven["Venue"] & res["Reservation"] & ord["Order"] & pay["Payment"] & tkt["Ticket"]
+
+    evt -->|read layout| ven
+    evt -->|provision snapshot| res
+    ord -->|REST commands| res
+    ord -->|REST commands| pay
+    tkt -->|check staff| evt
+    tkt -->|check gate| ven
+
+    kafka{{"Apache Kafka"}}
+    evt <-.-> kafka
+    res <-.-> kafka
+    ord <-.-> kafka
+    pay <-.-> kafka
+    tkt <-.-> kafka
+```
+
+Each service owns its own PostgreSQL database. Solid arrows are REST calls and dotted arrows are Kafka events. See the [Domain Model](docs/domain/DOMAIN_MODEL.md) for the context map and the [checkout sequence diagrams](docs/domain/DOMAIN_EVENTS_AND_COMMANDS.md#9-trình-tự-saga).
 
 | Component | Responsibility | Database | Local Port | Status |
 |---|---|---|---|---|
@@ -87,4 +110,8 @@ seatflow/
 Start with the [Documentation Index](docs/README.md):
 
 - **[Project Repository Blueprint](docs/architecture/PROJECT_REPOSITORY_BLUEPRINT.md)** — Master guide to repository structure, service internals, contracts, CI/CD, observability, and roadmap.
+- **[PRS v1.2.0](docs/product/PRS.md)** and **[Decision Log](docs/product/DECISION_LOG.md)** — closed MVP rules.
+- **[User Stories](docs/product/user-stories/README.md)** — reviewed stories and acceptance criteria.
+- **[Use Cases](docs/product/use-cases/README.md)** — draft use case specification.
+- **[Database Design v2.0.0](docs/database/README.md)** — Seven service databases, ERD, flows, open decisions, and reference DDL.
 - **[Architecture Decision Records (ADRs)](docs/architecture/adr/README.md)** — Recorded architectural decisions and rationale.

@@ -1,6 +1,6 @@
 # ADR-0004: Seat Concurrency Control and Hold Expiration Strategy
 
-- **Status:** Accepted
+- **Status:** Superseded by [ADR-0006](ADR-0006-seat-locking-aligned-with-database-design.md)
 - **Date:** 2026-12-25
 - **Deciders:** SeatFlow Architecture / Engineering
 
