@@ -2,12 +2,12 @@
 
 | Thuộc tính | Giá trị |
 |---|---|
-| Phiên bản | 1.1.0 |
-| Ngày chốt | 2026-12-29 |
+| Phiên bản | 1.2.0 |
+| Ngày chốt | 2026-12-30 |
 | Trạng thái | CLOSED — DECIDED cho phạm vi MVP |
-| Tài liệu đi kèm | [`PRS.md`](PRS.md) v1.2.0 |
+| Tài liệu đi kèm | [`PRS.md`](PRS.md) v1.2.0, [`CHECKOUT_STATE_MACHINES.md`](../domain/CHECKOUT_STATE_MACHINES.md) 0.14.4 |
 
-Baseline này thay thế Database Design v2.0.0 ở mọi điểm đang mâu thuẫn. SQL DDL cuối cùng chưa được viết lại. Database Design v2.1.0 chỉ bắt đầu sau User Story, Use Case và Domain Model.
+Baseline này thay thế Database Design v2.0.0 ở mọi điểm đang mâu thuẫn. Database Design v2.1.0 nằm tại [`docs/database/v2.1.0/`](../database/v2.1.0/README.md). DDL v2.0.0 giữ lại làm lịch sử.
 
 ## 1. Mô hình trạng thái
 
@@ -206,9 +206,11 @@ Payment Attempt lưu tối thiểu: `payment_intent_id`, `operation`, `attempt_n
 1. PRS v1.2.0 và Decision Log — baseline đã chốt.
 2. User Story Specification.
 3. Use Case Specification — đã review.
-4. Domain Model và Aggregate Design.
-5. Domain State Machines và Event Catalog — Event Catalog draft đã viết.
-6. Database Design v2.1.0.
+4. Domain Model và Aggregate Design — baseline 0.2.0.
+5. Checkout State Machines 0.14.4 — Approved ngày 2026-12-30.
+6. Contract 0.5.0 — đã đồng bộ.
+7. Database Design v2.1.0 — đã viết.
+8. Implementation Planning. Chỉ sau khi plan được chấp nhận mới bắt đầu triển khai.
 
 ## 6. Checkout sau Authorize, Expire, Cancel và phát hành vé
 
@@ -289,8 +291,8 @@ Order Service điều phối Checkout Saga. Mỗi service giữ quyền sở h�
 
 | Chiều giao tiếp | Phương thức | Mục đích |
 |---|---|---|
-| Order → Reservation | REST | Yêu cầu bắt đầu checkout (gồm gia hạn một lần), xác nhận, giải phóng hoặc đánh dấu Reservation cần đối soát |
-| Order → Payment | REST | Yêu cầu Authorize, Capture, Void, Refund |
+| Order → Reservation | REST | Yêu cầu bắt đầu checkout (gồm gia hạn một lần), xác nhận, giải phóng, đánh dấu đối soát hoặc Resolve |
+| Order → Payment | REST | Yêu cầu Authorize, Capture, Void, Refund, cấp `CheckoutDecisionPermit` |
 | Reservation → Order | Kafka | Thông báo kết quả và thay đổi trạng thái Reservation |
 | Payment → Order | Kafka | Thông báo kết quả thanh toán và đối soát |
 | Order → Ticket | Kafka | Phát `order.confirmed` |
@@ -321,3 +323,62 @@ Quy tắc kỹ thuật bắt buộc:
 Nếu Order gửi lệnh Capture nhưng bị timeout, Order không được kết luận Capture thất bại. Order phải truy vấn hoặc chờ event kết quả. Không gửi một Capture mới gây thu tiền hai lần.
 
 COM-01 không thay CHK-01, CHK-02 và CHK-03. Ba quyết định đó đã được chốt ở mục 6: ghế sau Authorize, Expire/Cancel, và điều kiện phát hành vé. Ngày 2026-12-29, sau review Domain Model, product owner xác nhận lại CHK-01, CHK-02, CHK-03 và OD-09 vẫn CLOSED.
+
+## 8. Quyết định Checkout State Machine
+
+CHỐT CHO MVP ngày 2026-12-30. CHK-01, CHK-02 và CHK-03 vẫn CLOSED. Các quyết định dưới đây làm rõ cách thực hiện, không mở lại ba quy tắc đó. Baseline chi tiết: [`CHECKOUT_STATE_MACHINES.md`](../domain/CHECKOUT_STATE_MACHINES.md) 0.14.4.
+
+### 8.1 Hướng B
+
+Sau đối soát, nếu ghế vẫn thuộc Reservation thì tiếp tục Capture, và Confirm khi Capture đã thành công. Không gia hạn `expires_at`. `RECONCILIATION_REQUIRED` nghĩa là Reservation đang bảo vệ ghế, không có nghĩa Payment vẫn `UNKNOWN`.
+
+### 8.2 Protection và reconciliation
+
+- `protectionId` và `reconciliationId` là hai vòng đời riêng.
+- Một checkout có một protection: `ACTIVE` → `CONFIRMED` hoặc `RELEASED`.
+- Một Payment Attempt `UNKNOWN` có một `reconciliationId`: `PENDING` → `RESOLVED`.
+- Cùng một protection chỉ có một reconciliation `PENDING`.
+- `CONTINUE_PROTECTED` đóng reconciliation trung gian. Protection vẫn `ACTIVE`. Không có `RESUME_CHECKOUT`.
+- Resolve cuối cùng tham chiếu `protectionId`. Khi còn `PENDING`, lệnh phải mang `expectedReconciliationId` khớp ID đó. Khi không còn `PENDING`, field này phải vắng mặt.
+- Mark đầu tiên bị từ chối không tạo Protection. Mark mới bị từ chối khi Protection cũ `ACTIVE` không đổi Protection hoặc reconciliation cũ.
+
+### 8.3 `checkoutFinalization` và `cancellationRequested`
+
+- Saga lưu `cancellationRequested` độc lập với trạng thái Order.
+- `checkoutFinalization`: `OPEN`, `CONFIRM_COMMITTED`, `RELEASE_COMMITTED`, `EXPIRE_COMMITTED`, `COMPENSATION_COMMITTED`.
+- `finalizationReason`: `USER_CANCELLED`, `PAYMENT_FAILED`, `HOLD_DEADLINE_REACHED`, hoặc `NULL` với Confirm/Compensation.
+- Tạo Payment command và commit finalization serialize trên cùng Order/Saga.
+- `AUTHORIZE`/`CAPTURE` chỉ khi `OPEN` và không hủy. `VOID` được phép khi `OPEN` và còn authorization. `REFUND` checkout chỉ khi `COMPENSATION_COMMITTED`.
+- Expire không ghi đè yêu cầu hủy đã được tiếp nhận.
+- Reservation `CHECKOUT_PENDING` không tự `EXPIRED`. Order yêu cầu Expire sau khi Payment an toàn.
+- Hủy sau khi checkout đã bắt đầu đưa Reservation sang `RELEASED`.
+
+### 8.4 `CheckoutDecisionPermit`
+
+Order chỉ commit Confirm, Release hoặc Expire khi Payment Service cấp `CheckoutDecisionPermit`. Cấp permit và mở Anomaly serialize trên cùng Payment Intent. GET Payment Intent không đủ. Kafka `payment.anomaly-opened` không phải serialization boundary.
+
+- Anomaly `OPEN` thắng trước: không cấp permit, Order không commit finalization.
+- Permit thắng trước: finalization đã commit giữ nguyên. Anomaly sau đó đi `PaymentAnomalyRemediation`.
+- Retry permit dùng cùng `Idempotency-Key`.
+
+### 8.5 `PaymentAnomalyRemediation`
+
+- Intent phản ánh trạng thái tài chính đã xác minh với provider. Attempt lịch sử không bị ghi đè.
+- Corrective Void/Refund tạo Attempt mới gắn `anomalyId`, có idempotency riêng, không đi qua Checkout Saga Outbox.
+- Corrective Attempt `UNKNOWN` phải đối soát trước khi retry.
+- Mỗi Intent có tối đa một Anomaly `OPEN`.
+- Order lưu `activePaymentAnomalyId` và `paymentAnomalyStatus`. Resolved event chỉ đóng gate khi `anomalyId` khớp.
+- Capture thực tế thành công sau Attempt mâu thuẫn luôn corrective Refund.
+- Nếu Saga còn `OPEN` sau Refund đó: commit `COMPENSATION_COMMITTED`, Order `COMPENSATING` rồi `COMPENSATED`.
+- Nếu Reservation đã `CONFIRMED`: post-confirm financial anomaly, MVP manual review. Không gửi Release. Không đảo Order khỏi `CONFIRMED`. CHK-03 giữ nguyên.
+
+### 8.6 Compensation và inventory cleanup
+
+- Capture thành công sau hủy đi compensation, không đi Cancel.
+- `COMPENSATION_COMMITTED` được commit trước khi gửi Refund checkout.
+- `COMPENSATED` chỉ khi `refundStatus = SUCCEEDED` và `reservationReleaseStatus = COMPLETED`.
+- Release/Expire ngoài compensation xử lý toàn bộ ghế trong một local transaction. `PARTIAL` chỉ dùng cho cleanup compensation.
+- Reservation sở hữu cleanup record từng ghế. Order chỉ quan sát. Reservation phát event khi `PARTIAL` → `COMPLETED`.
+- `AnomalyInventoryCleanup`: `PENDING`, `COMPLETED`, `NOT_REQUIRED`. `NOT_REQUIRED` vẫn cần `reservationReleaseStatus = COMPLETED`.
+- Payment Service không gọi Reservation. Sau corrective Refund, Order điều phối cleanup.
+- Idempotency scope: caller + command scope + key. Unique constraint. Cùng key khác payload bị từ chối.

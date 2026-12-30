@@ -1,6 +1,6 @@
 # ADR-0008: Checkout Saga Steps and Payment Uncertainty
 
-- **Status:** Accepted; step order amended by ADR-0010; transport amended by ADR-0011
+- **Status:** Accepted; step order amended by ADR-0010; transport amended by ADR-0011. Confirm-before-capture in this ADR is historical. Current order is Authorize → Capture → Confirm.
 - **Date:** 2026-12-28
 - **Deciders:** SeatFlow Architecture / Engineering
 - **Amends:** [ADR-0003](ADR-0003-orchestrated-checkout-saga.md)

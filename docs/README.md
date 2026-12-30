@@ -34,7 +34,7 @@ This directory is the central knowledge base for **SeatFlow**. Every document ca
 |---|---|---|
 | Project Context | [`product/PROJECT_CONTEXT.md`](product/PROJECT_CONTEXT.md) | Uploaded (v1.0.0, Đề xuất) |
 | Product Requirements Specification | [`product/PRS.md`](product/PRS.md) | Baseline v1.2.0 |
-| Decision Log | [`product/DECISION_LOG.md`](product/DECISION_LOG.md) | OD-01 … OD-09, checkout, and COM-01 closed |
+| Decision Log | [`product/DECISION_LOG.md`](product/DECISION_LOG.md) | 1.2.0; OD-01 … OD-09, checkout, COM-01, and SM 0.14.4 closed |
 | Document structure | [`DOCUMENT_STRUCTURE.md`](DOCUMENT_STRUCTURE.md) | Uploaded |
 | User Stories | [`product/user-stories/README.md`](product/user-stories/README.md) | Reviewed 0.1.0 |
 | Use Cases | [`product/use-cases/README.md`](product/use-cases/README.md) | Reviewed 0.2.1 |
@@ -46,28 +46,30 @@ This directory is the central knowledge base for **SeatFlow**. Every document ca
 | Domain Model | [`domain/DOMAIN_MODEL.md`](domain/DOMAIN_MODEL.md) | Baseline 0.2.0 |
 | Aggregate Catalog | [`domain/AGGREGATE_CATALOG.md`](domain/AGGREGATE_CATALOG.md) | Baseline 0.2.0 |
 | Domain Relationships | [`domain/DOMAIN_RELATIONSHIPS.md`](domain/DOMAIN_RELATIONSHIPS.md) | Baseline 0.2.0 |
-| Domain Events & Commands | [`domain/DOMAIN_EVENTS_AND_COMMANDS.md`](domain/DOMAIN_EVENTS_AND_COMMANDS.md) | Draft 0.4.0; API-01 direction accepted |
-| State Machine Backlog | [`domain/STATE_MACHINE_BACKLOG.md`](domain/STATE_MACHINE_BACKLOG.md) | Open issues 0.1.0 |
-| Checkout State Machines | [`domain/CHECKOUT_STATE_MACHINES.md`](domain/CHECKOUT_STATE_MACHINES.md) | Draft 0.14.4 |
+| Domain Events & Commands | [`domain/DOMAIN_EVENTS_AND_COMMANDS.md`](domain/DOMAIN_EVENTS_AND_COMMANDS.md) | Baseline 0.5.0; OpenAPI/JSON Schema not written |
+| State Machine Backlog | [`domain/STATE_MACHINE_BACKLOG.md`](domain/STATE_MACHINE_BACKLOG.md) | Closed 0.2.0 against SM 0.14.4 |
+| Checkout State Machines | [`domain/CHECKOUT_STATE_MACHINES.md`](domain/CHECKOUT_STATE_MACHINES.md) | Approved 0.14.4 |
+| Design Consistency Review | [`domain/DESIGN_CONSISTENCY_REVIEW.md`](domain/DESIGN_CONSISTENCY_REVIEW.md) | 2026-12-30 |
 
 ### Database (`docs/database/`)
 
 | Document | Path | Status |
 |---|---|---|
-| Database package index | [`database/README.md`](database/README.md) | Historical v2.0.0; v2.1.0 not written |
-| Database Design | [`database/DATABASE_DESIGN.md`](database/DATABASE_DESIGN.md) | Uploaded |
-| Data Dictionary | [`database/DATA_DICTIONARY.md`](database/DATA_DICTIONARY.md) | Uploaded |
-| Database Flows | [`database/DATABASE_FLOWS.md`](database/DATABASE_FLOWS.md) | Uploaded |
-| Requirement Traceability | [`database/REQUIREMENT_DATA_TRACEABILITY.md`](database/REQUIREMENT_DATA_TRACEABILITY.md) | Uploaded |
-| Open Decisions | [`database/OPEN_DECISIONS.md`](database/OPEN_DECISIONS.md) | Uploaded |
-| Entity-Relationship Diagrams | [`database/ERD.md`](database/ERD.md) | Uploaded |
-| Reference DDL | [`database/ddl/`](database/ddl/) | Uploaded (7 scripts) |
+| Database package index | [`database/README.md`](database/README.md) | Current v2.1.0; v2.0.0 historical |
+| Database Design v2.1.0 | [`database/v2.1.0/DATABASE_DESIGN.md`](database/v2.1.0/DATABASE_DESIGN.md) | Baseline |
+| Data Dictionary v2.1.0 | [`database/v2.1.0/DATA_DICTIONARY.md`](database/v2.1.0/DATA_DICTIONARY.md) | Baseline |
+| Database Flows v2.1.0 | [`database/v2.1.0/DATABASE_FLOWS.md`](database/v2.1.0/DATABASE_FLOWS.md) | Baseline |
+| Domain-to-Database Traceability | [`database/v2.1.0/DOMAIN_TO_DATABASE_TRACEABILITY.md`](database/v2.1.0/DOMAIN_TO_DATABASE_TRACEABILITY.md) | Baseline |
+| ERD v2.1.0 | [`database/v2.1.0/ERD.md`](database/v2.1.0/ERD.md) | Baseline |
+| Reference DDL v2.1.0 | [`database/v2.1.0/ddl/`](database/v2.1.0/ddl/) | 7 scripts, 58 tables |
+| Historical Database v2.0.0 | [`database/DATABASE_DESIGN.md`](database/DATABASE_DESIGN.md) | Historical; do not copy to Flyway |
 
 ### API & Engineering (`docs/api/`, `docs/engineering/`)
 
 | Document | Path | Status |
 |---|---|---|
 | API Guidelines & Error Catalog | `api/` | Planned |
+| Implementation Plan | [`engineering/IMPLEMENTATION_PLAN.md`](engineering/IMPLEMENTATION_PLAN.md) | 0.1.1 Accepted |
 | Engineering Guides (Local Setup, Standards, Contributing) | `engineering/` | Planned |
 
 ### DevOps & Operations (`docs/devops/`)

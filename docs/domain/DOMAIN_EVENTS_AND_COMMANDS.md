@@ -2,13 +2,13 @@
 
 | Thuộc tính | Giá trị |
 |---|---|
-| Phiên bản | 0.4.0 |
-| Trạng thái | API-01: technical direction accepted. Contract chi tiết còn Draft |
+| Phiên bản | 0.5.0 |
+| Trạng thái | Baseline contract checkout cho MVP. OpenAPI và JSON Schema chưa viết |
 | Phạm vi | Order Service, Reservation Service, Payment Service; Ticket nhận `order.confirmed` |
 | Kiến trúc | REST Commands + Kafka Domain Events |
-| Baseline | [`PRS.md`](../product/PRS.md) v1.2.0, [`DECISION_LOG.md`](../product/DECISION_LOG.md), COM-01, CHK-01, CHK-02, CHK-03 |
+| Baseline | [`PRS.md`](../product/PRS.md) v1.2.0, [`DECISION_LOG.md`](../product/DECISION_LOG.md) 1.2.0, [`CHECKOUT_STATE_MACHINES.md`](CHECKOUT_STATE_MACHINES.md) 0.14.4, COM-01, CHK-01, CHK-02, CHK-03 |
 
-Tài liệu này chuẩn hóa giao tiếp liên dịch vụ cho checkout. Hướng kỹ thuật của API-01 đã được chấp nhận; payload chi tiết còn Draft. Quy tắc nghiệp vụ CHK-01, CHK-02 và CHK-03 đã đóng.
+Tài liệu này chuẩn hóa giao tiếp liên dịch vụ cho checkout. Payload dưới đây chuyển các quyết định đã chốt thành contract. Không thiết kế lại nghiệp vụ. Quy tắc CHK-01, CHK-02 và CHK-03 đã đóng.
 
 ---
 
@@ -77,9 +77,12 @@ API `/internal` chỉ dành cho service đã xác thực.
 ### 2.3. Idempotency rules
 
 - Mỗi command có một `Idempotency-Key` ổn định.
+- Scope idempotency là caller + command scope + key. Unique constraint trên scope này.
 - Retry do timeout dùng lại key cũ.
 - Cùng key và cùng fingerprint: trả lại kết quả đã ghi hoặc trạng thái operation hiện tại.
 - Cùng key nhưng payload khác: `IDEMPOTENCY_KEY_REUSED`.
+- Hai request cùng key đến đồng thời không được cùng thực hiện command. Request sau đọc record đã commit.
+- Xác thực caller đứng trước khi so sánh payload và trước khi trả dữ liệu idempotency cũ.
 - Không tạo Payment Attempt mới chỉ vì timeout.
 - Idempotency key lưu bền vững trong database, không chỉ Redis.
 
@@ -109,10 +112,10 @@ Status thành công theo từng API:
 | API | HTTP |
 |---|---|
 | Tạo Reservation (public API) | `201 Created` |
-| Start checkout, confirm, release, đánh dấu cần đối soát Reservation | `200 OK` |
+| Start checkout, confirm, release, đánh dấu cần đối soát, resolve Reservation | `200 OK` |
 | Tạo Payment Intent | `201 Created` |
-| Authorize, capture, void, refund | `202 Accepted` |
-| Query | `200 OK` |
+| Authorize, capture, void, refund, corrective operation | `202 Accepted` |
+| CheckoutDecisionPermit, Query | `200 OK` |
 
 Response `202 Accepted` tối thiểu gồm:
 
@@ -159,7 +162,8 @@ Order Service không tự thay đổi các dữ liệu này.
 | RSV-CMD-02 | POST | `/internal/v1/reservations/{reservationId}/checkout` | Bắt đầu checkout |
 | RSV-CMD-03 | POST | `/internal/v1/reservations/{reservationId}/confirm` | Xác nhận Reservation |
 | RSV-CMD-04 | POST | `/internal/v1/reservations/{reservationId}/release` | Giải phóng ghế |
-| RSV-CMD-06 | POST | `/internal/v1/reservations/{reservationId}/reconciliation-required` | Đánh dấu Reservation cần đối soát. Transition còn Draft |
+| RSV-CMD-06 | POST | `/internal/v1/reservations/{reservationId}/reconciliation-required` | Đánh dấu Reservation cần đối soát |
+| RSV-CMD-07 | POST | `/internal/v1/reservations/{reservationId}/resolve-reconciliation` | Đóng reconciliation hoặc kết thúc protection |
 
 MVP không có API Extend riêng. Gia hạn chỉ xảy ra trong RSV-CMD-02. Mã RSV-CMD-05 của API Extend đã bỏ và không dùng lại.
 
@@ -207,7 +211,7 @@ Cùng `orderId` gửi lại phải idempotent.
 
 ### 3.4. RSV-CMD-03 — Confirm Reservation
 
-Chỉ gửi sau khi Payment đã `CAPTURED`.
+Chỉ gửi sau khi Payment đã `CAPTURED`, Order đã commit `CONFIRM_COMMITTED`, và Order đã có `CheckoutDecisionPermit` cho `CONFIRM`. Chỉ dùng khi Protection chưa `ACTIVE`. Khi Protection đã `ACTIVE`, Order dùng RSV-CMD-07 với `resolution = CONFIRM`.
 
 Payload: `orderId`, `paymentIntentId`, `paymentEventId`, `paymentStatus = CAPTURED`, `expectedReservationVersion`, `confirmedAt`.
 
@@ -232,11 +236,12 @@ Nếu ghế không còn thuộc Reservation sau khi Capture thành công, Order 
 | 409 | `RESERVATION_ORDER_MISMATCH` | Không khớp Order |
 | 409 | `SEAT_OWNERSHIP_LOST` | Không còn sở hữu đủ ghế |
 | 409 | `RESERVATION_VERSION_MISMATCH` | Version đã đổi |
+| 409 | `RECONCILIATION_NOT_REQUIRED` | Confirm thường khi Protection đã `ACTIVE`. Dùng RSV-CMD-07 |
 | 422 | `INVALID_PAYMENT_CONFIRMATION` | Thiếu hoặc sai payment reference |
 
 ### 3.5. RSV-CMD-04 — Release Reservation
 
-Order chỉ gửi release khi Payment đã ở kết quả an toàn. Outcome được phép: `NOT_STARTED`, `FAILED`, `VOIDED`. Không gửi `CAPTURED` hoặc `UNKNOWN`.
+Order chỉ gửi release khi Payment đã ở kết quả an toàn, không có Anomaly `OPEN`, và Order đã có `CheckoutDecisionPermit` khi quyết định Release. Outcome được phép: `NOT_STARTED`, `FAILED`, `VOIDED`, hoặc `REFUNDED` sau compensation/anomaly cleanup. Không gửi `CAPTURED` hoặc `UNKNOWN`. Release khi Reservation đã `CONFIRMED` bị từ chối.
 
 `reason`:
 
@@ -253,6 +258,7 @@ Mapping trạng thái đã chốt:
 | `HOLD_EXPIRED` khi chưa thanh toán | `EXPIRED` | `EXPIRED` nếu Order đã tồn tại |
 | `USER_CANCELLED` trước khi thanh toán | `CANCELLED` | `CANCELLED` |
 | `PAYMENT_FAILED` hoặc `AUTHORIZATION_VOIDED` sau VOID an toàn | `RELEASED` | `PAYMENT_FAILED` |
+| Hủy sau khi checkout đã bắt đầu | `RELEASED` | `CANCELLED` |
 | Payment `UNKNOWN` hoặc VOID chưa xong | Không release | Giữ ghế |
 
 Reservation Service khóa ghế theo thứ tự ID, kiểm tra `current_reservation_id`, chỉ giải phóng ghế còn thuộc Reservation đó, cập nhật trong một transaction, rồi ghi `reservation.released`.
@@ -267,8 +273,6 @@ Reservation Service khóa ghế theo thứ tự ID, kiểm tra `current_reservat
 | 422 | `INVALID_RELEASE_REASON` | Lý do không hợp lệ |
 
 ### 3.6. RSV-CMD-06 — MarkReservationReconciliationRequired
-
-> Command, endpoint và event đã đưa vào contract. Các transition còn Draft, chờ State Machine.
 
 Order gửi command này khi kết quả thanh toán chưa xác định và cần tiếp tục bảo vệ quyền giữ ghế. Payment không gọi trực tiếp Reservation.
 
@@ -286,9 +290,13 @@ Quy tắc đã xác nhận ngày 2026-12-30:
   "paymentIntentId": "payment-intent-uuid",
   "paymentAttemptId": "payment-attempt-uuid",
   "paymentOperation": "AUTHORIZE",
+  "protectionId": "protection-uuid",
+  "reconciliationId": "reconciliation-uuid",
   "correlationId": "correlation-uuid"
 }
 ```
+
+Order tạo `protectionId` ở lần Mark đầu tiên được chấp nhận. Order tạo `reconciliationId` khi Attempt lần đầu `UNKNOWN`. Mark đầu tiên bị từ chối không tạo Protection. Mark mới bị từ chối khi Protection cũ đang `ACTIVE` không đổi Protection.
 
 `orderId` dùng để kiểm tra command đến từ đúng Order đã liên kết với Reservation.
 
@@ -319,6 +327,9 @@ Response `200 OK`:
 | 409 | `RESERVATION_ALREADY_TERMINAL` | Reservation đã kết thúc |
 | 409 | `RESERVATION_ORDER_MISMATCH` | Không khớp Order đã liên kết |
 | 409 | `SEAT_OWNERSHIP_LOST` | Không còn sở hữu đủ ghế |
+| 409 | `RECONCILIATION_ALREADY_PENDING` | Protection đang có reconciliation khác `PENDING` |
+| 409 | `RECONCILIATION_ALREADY_RESOLVED` | `reconciliationId` đã `RESOLVED` |
+| 409 | `PROTECTION_ALREADY_FINALIZED` | Protection đã kết thúc |
 
 Order không gửi command này máy móc cho mọi `payment.operation-unknown`. Order quyết định theo operation và trạng thái workflow:
 
@@ -347,7 +358,48 @@ sequenceDiagram
     Note over O,P: Tiếp tục đối soát
 ```
 
-Các transition, đường ra khỏi `RECONCILIATION_REQUIRED` và cách chống command đến muộn còn Draft. Đề xuất nằm ở [`STATE_MACHINE_BACKLOG.md`](STATE_MACHINE_BACKLOG.md). `payment.reconciled` không trực tiếp đổi trạng thái Reservation: Order nhận event, rồi gửi command cho Reservation.
+`payment.reconciled` không trực tiếp đổi trạng thái Reservation: Order nhận event, rồi gửi command cho Reservation.
+
+### 3.7. RSV-CMD-07 — ResolveReservationReconciliation
+
+Chỉ Order Service được gọi. Reservation xử lý theo thứ tự: xác thực caller, idempotency, rồi validation.
+
+Payload:
+
+```json
+{
+  "orderId": "order-uuid",
+  "resolution": "CONTINUE_PROTECTED",
+  "protectionId": "protection-uuid",
+  "reconciliationId": "reconciliation-uuid",
+  "expectedReconciliationId": "reconciliation-uuid",
+  "correlationId": "correlation-uuid"
+}
+```
+
+| `resolution` | Ý nghĩa | `reconciliationId` | `expectedReconciliationId` |
+|---|---|---|---|
+| `CONTINUE_PROTECTED` | Đóng reconciliation hiện tại. Protection vẫn `ACTIVE`. Reservation vẫn `RECONCILIATION_REQUIRED` | Bắt buộc, phải là ID đang `PENDING` | Không dùng |
+| `CONFIRM` | Kết thúc protection. Reservation `CONFIRMED`, ghế `BOOKED` | Không dùng | Bắt buộc nếu còn `PENDING`, phải khớp ID đó. Phải vắng mặt nếu không còn `PENDING` |
+| `RELEASE` | Kết thúc protection. Reservation `RELEASED`. Chỉ ghế còn thuộc Reservation mới được giải phóng | Không dùng | Cùng quy tắc với `CONFIRM` |
+
+Không có `RESUME_CHECKOUT`. Không có `EXPIRE` resolution.
+
+Kết quả Release theo từng ghế: `RELEASED`, `ALREADY_AVAILABLE`, `OWNED_BY_OTHER`. `OWNED_BY_OTHER` được audit, không đổi ghế của Reservation khác. Release ngoài compensation là atomic. `PARTIAL` chỉ dùng cho cleanup compensation.
+
+| HTTP | Error code | Nguyên nhân |
+|---|---|---|
+| 401 | — | Caller chưa xác thực |
+| 403 | `SERVICE_NOT_ALLOWED` | Caller không phải Order Service |
+| 404 | `RESERVATION_NOT_FOUND` | Không tồn tại |
+| 409 | `RESERVATION_ORDER_MISMATCH` | Không khớp Order |
+| 409 | `RECONCILIATION_NOT_REQUIRED` | Resolve khi chưa có Mark |
+| 409 | `EXPECTED_RECONCILIATION_MISMATCH` | Thiếu, thừa hoặc sai `expectedReconciliationId` |
+| 409 | `PROTECTION_ALREADY_FINALIZED` | Protection đã kết thúc, key mới |
+| 409 | `IDEMPOTENCY_KEY_REUSED` | Cùng key, khác payload |
+| 409 | `SEAT_OWNERSHIP_LOST` | Confirm khi mất ghế. Rollback toàn bộ |
+
+Retry cùng key, cùng payload sau khi Protection đã kết thúc trả kết quả đã lưu.
 
 ---
 
@@ -365,6 +417,8 @@ Order Service không tự đặt trạng thái Payment, không kết luận thà
 | PAY-CMD-04 | POST | `/internal/v1/payment-intents/{id}/void` | Void |
 | PAY-CMD-05 | POST | `/internal/v1/payment-intents/{id}/refund` | Refund bù trừ |
 | PAY-CMD-06 | GET | `/internal/v1/payment-intents/{id}` | Tra cứu trạng thái |
+| PAY-CMD-07 | POST | `/internal/v1/payment-intents/{id}/checkout-decision-permits` | Cấp `CheckoutDecisionPermit` |
+| PAY-CMD-08 | POST | `/internal/v1/payment-intents/{id}/anomaly-remediations/{anomalyId}/operations` | Corrective Void hoặc Refund |
 
 ### 4.2. PAY-CMD-01 — Create Payment Intent
 
@@ -378,7 +432,7 @@ Một Order có một Payment Intent trong MVP. Amount lấy từ Order Item sna
 
 ### 4.3. PAY-CMD-02 — Authorize Payment
 
-Response `202 Accepted`. Intent `CREATED` sang `PROCESSING`. Kết quả cuối đi qua Kafka.
+Chỉ khi `checkoutFinalization = OPEN`, `cancellationRequested = false` và không có Anomaly `OPEN`. Response `202 Accepted`. Intent `CREATED` sang `PROCESSING`. Kết quả cuối đi qua Kafka.
 
 - Thành công: Intent `AUTHORIZED`. Ghế vẫn `HELD`.
 - Thất bại xác định: Attempt `FAILED`, Intent `FAILED`.
@@ -388,7 +442,7 @@ Provider decline và provider timeout là kết quả Attempt, không nhất thi
 
 ### 4.4. PAY-CMD-03 — Capture Payment
 
-Chỉ khi Intent đã `AUTHORIZED`. MVP full capture. Response `202 Accepted`. Intent sang `CAPTURE_PROCESSING`. Ghế vẫn `HELD` trong lúc Capture.
+Chỉ khi Intent đã `AUTHORIZED`, `checkoutFinalization = OPEN`, `cancellationRequested = false` và không có Anomaly `OPEN`. MVP full capture. Response `202 Accepted`. Intent sang `CAPTURE_PROCESSING`. Ghế vẫn `HELD` trong lúc Capture.
 
 - Thành công: Intent `CAPTURED`. Order mới được gửi confirm Reservation.
 - Thất bại xác định: phải VOID authorization trước khi giải phóng ghế.
@@ -398,7 +452,7 @@ Timeout Capture: không tạo Capture mới. Dùng GET Payment Intent và chờ 
 
 ### 4.5. PAY-CMD-04 — Void Authorization
 
-Chỉ khi còn authorization chưa Capture. Response `202 Accepted`. Intent sang `VOID_PENDING`. Ghế chưa giải phóng cho đến khi `payment.voided`.
+Chỉ khi còn authorization chưa Capture, `checkoutFinalization = OPEN` và không có Anomaly `OPEN`. Được phép khi `cancellationRequested = true`. Response `202 Accepted`. Intent sang `VOID_PENDING`. Ghế chưa giải phóng cho đến khi `payment.voided`.
 
 - Void thành công: Intent `VOIDED`.
 - Void thất bại xác định: còn nghĩa vụ authorization; không giải phóng ghế.
@@ -406,11 +460,37 @@ Chỉ khi còn authorization chưa Capture. Response `202 Accepted`. Intent sang
 
 ### 4.6. PAY-CMD-05 — Refund Payment
 
-Dùng cho bù trừ kỹ thuật, không mở hoàn tiền tự do cho Attendee. Chỉ khi đã `CAPTURED`. MVP full refund. Mỗi `compensationId` xử lý một lần. Response `202 Accepted`. Intent sang `REFUND_PENDING`.
+Dùng cho bù trừ kỹ thuật, không mở hoàn tiền tự do cho Attendee. Chỉ khi đã `CAPTURED`, `checkoutFinalization = COMPENSATION_COMMITTED` và không có Anomaly `OPEN`. Không gửi Refund checkout nếu Intent đã `REFUNDED` sau corrective Refund. MVP full refund. Mỗi `compensationId` xử lý một lần. Response `202 Accepted`. Intent sang `REFUND_PENDING`. Corrective Refund thuộc PAY-CMD-08.
 
 ### 4.7. PAY-CMD-06 — Get Payment Intent
 
-Read API cho recovery, reconciliation và vận hành. Không thay thế event processing.
+Read API cho recovery, reconciliation và vận hành. Không thay thế event processing. GET không đủ để Order commit Confirm, Release hoặc Expire.
+
+Authorize, Capture, Void và Refund checkout thông thường bị từ chối bằng `PAYMENT_INTENT_ANOMALY_OPEN` khi Intent có Anomaly `OPEN`. Kết quả này không tạo Attempt `FAILED`.
+
+### 4.8. PAY-CMD-07 — CheckoutDecisionPermit
+
+Order gọi command này trước khi commit Confirm, Release hoặc Expire.
+
+Payload: `orderId`, `decision` (`CONFIRM`, `RELEASE`, `EXPIRE`), `expectedIntentVersion`, `correlationId`.
+
+Payment kiểm tra Intent, Anomaly và trạng thái tài chính dưới cùng cơ chế đồng bộ trên Payment Intent. Cấp permit và mở Anomaly serialize trên Intent đó.
+
+Response `200 OK`: `permitId`, `decision`, `intentVersion`, `expiresAt`.
+
+Retry cùng `Idempotency-Key` trả permit đã cấp.
+
+| HTTP | Error code | Nguyên nhân |
+|---|---|---|
+| 409 | `PAYMENT_INTENT_ANOMALY_OPEN` | Anomaly đang `OPEN` |
+| 409 | `CHECKOUT_DECISION_PERMIT_DENIED` | Trạng thái tài chính chưa xác minh hoặc không cho phép quyết định đó |
+| 409 | `IDEMPOTENCY_KEY_REUSED` | Cùng key, khác payload |
+
+### 4.9. PAY-CMD-08 — Corrective operation
+
+Chỉ Payment Service nội bộ hoặc quy trình vận hành được ủy quyền gọi. Không đi qua Checkout Saga Outbox. Payload: `anomalyId`, `operation` (`VOID` hoặc `REFUND`), `correlationId`. Attempt mới gắn `anomalyId` và `workflowType = ANOMALY_REMEDIATION`. Có idempotency riêng.
+
+Không tạo corrective Attempt mới khi Attempt trước còn `UNKNOWN`.
 
 ---
 
@@ -453,10 +533,20 @@ Quy ước:
 | `reservation.released` | Ghế đã được giải phóng |
 | `reservation.hold-deadline-reached` | Đã đến hạn hold. Ghế chưa chắc đã được giải phóng |
 | `reservation.reconciliation-required` | Reservation đã chuyển `RECONCILIATION_REQUIRED`, ghế vẫn `HELD` |
+| `reservation.reconciliation-resolved` | Reconciliation đã `RESOLVED`. Protection có thể vẫn `ACTIVE` |
+| `reservation.cleanup-completed` | Cleanup compensation chuyển `PARTIAL` sang `COMPLETED` |
 
 `reservation.released.terminalReservationStatus` là `EXPIRED`, `CANCELLED` hoặc `RELEASED` theo CHK-02.
 
 Khi nhận `reservation.hold-deadline-reached` cho Reservation `CHECKOUT_PENDING`, Order phải đánh giá Payment trước khi gửi release.
+
+Consumer Reservation events: Order Service. Payload tối thiểu:
+
+| Event | Payload chính |
+|---|---|
+| `reservation.reconciliation-required` | `reservationId`, `orderId`, `protectionId`, `reconciliationId` |
+| `reservation.reconciliation-resolved` | `reservationId`, `orderId`, `protectionId`, `reconciliationId`, `resolution` |
+| `reservation.cleanup-completed` | `reservationId`, `orderId`, `reservationReleaseStatus = COMPLETED` |
 
 ### 5.3. Payment Events
 
@@ -470,12 +560,23 @@ Khi nhận `reservation.hold-deadline-reached` cho Reservation `CHECKOUT_PENDING
 | `payment.voided` | Authorization đã hủy |
 | `payment.refunded` | Đã hoàn tiền |
 | `payment.reconciled` | UNKNOWN đã được làm rõ |
+| `payment.anomaly-opened` | Anomaly `OPEN`. Payload có `anomalyId`, `paymentIntentId`, `paymentAttemptId` |
+| `payment.anomaly-resolved` | Anomaly `RESOLVED`. Order chỉ đóng gate khi `anomalyId` khớp `activePaymentAnomalyId` |
+| `payment.corrective-operation-completed` | Corrective Attempt có kết quả cuối. `workflowType = ANOMALY_REMEDIATION` |
 
 Capture thất bại: kiểm tra authorization còn tồn tại và VOID nếu cần.
 
 `payment.operation-unknown`: Order không đánh dấu Payment thất bại và không gửi release. Order xét operation để quyết định có gửi RSV-CMD-06 hay không.
 
 `payment.voided` chỉ dùng để đi tiếp khi không còn Capture `UNKNOWN`.
+
+Consumer Payment events: Order Service. Payload tối thiểu của anomaly:
+
+| Event | Payload chính |
+|---|---|
+| `payment.anomaly-opened` | `anomalyId`, `paymentIntentId`, `paymentAttemptId` |
+| `payment.anomaly-resolved` | `anomalyId`, `paymentIntentId` |
+| `payment.corrective-operation-completed` | `anomalyId`, `paymentIntentId`, `paymentAttemptId`, `workflowType = ANOMALY_REMEDIATION`, `operation`, `result` |
 
 ---
 
@@ -572,6 +673,10 @@ VOID timeout hoặc UNKNOWN: không release tự động.
 
 Đã Capture nhưng không confirm được ghế: Order `COMPENSATING` và Refund.
 
+Hủy sau khi Saga đã commit `CONFIRM_COMMITTED`, `RELEASE_COMMITTED`, `EXPIRE_COMMITTED` hoặc `COMPENSATION_COMMITTED`: `409 CANCEL_REJECTED_FINALIZATION_COMMITTED`.
+
+Payment command thông thường khi Anomaly `OPEN`: `409 PAYMENT_INTENT_ANOMALY_OPEN`. Không phải Attempt `FAILED`.
+
 Event trùng: Inbox bỏ qua sau khi đã xử lý.
 
 ---
@@ -584,7 +689,7 @@ Event trùng: Inbox bỏ qua sau khi đã xử lý.
 4. Reservation chuyển `CHECKOUT_PENDING` và phát `reservation.checkout-started`.
 5. Order tạo Payment Intent, gửi Authorize, chờ `payment.authorized`.
 6. Order gửi Capture, chờ `payment.captured`.
-7. Order gửi confirm Reservation, chờ `reservation.confirmed`.
+7. Order xin `CheckoutDecisionPermit`, commit `CONFIRM_COMMITTED`, rồi gửi confirm Reservation, chờ `reservation.confirmed`.
 8. Order chuyển `CONFIRMED` và phát `order.confirmed`.
 9. Ticket phát vé và phát `tickets.issued`, hoặc `tickets.issuance-failed` nếu thất bại cuối cùng.
 
@@ -612,6 +717,7 @@ sequenceDiagram
     Note over R: Ghế vẫn HELD
     O->>P: Capture
     P-->>O: payment.captured
+    O->>P: CheckoutDecisionPermit CONFIRM
     O->>R: Confirm
     R-->>O: reservation.confirmed
     Note over R: CONFIRMED, ghế BOOKED
@@ -667,8 +773,8 @@ sequenceDiagram
     P->>P: Đối soát với nhà cung cấp
     P-->>O: payment.reconciled
     alt Đã CAPTURED
-        Note over O,R: Đường ra khỏi RECONCILIATION_REQUIRED còn Draft, xem STATE_MACHINE_BACKLOG
-        O->>R: Xác nhận Reservation
+        O->>P: CheckoutDecisionPermit CONFIRM
+        O->>R: Resolve CONFIRM, kèm expectedReconciliationId nếu còn PENDING
         alt Xác nhận được ghế
             R-->>O: reservation.confirmed
             O->>O: Order CONFIRMED
@@ -676,7 +782,8 @@ sequenceDiagram
             O->>O: Order COMPENSATING
             O->>P: Refund
             P-->>O: payment.refunded
-            O->>O: Order COMPENSATED
+            O->>R: Release hoặc Resolve RELEASE
+            O->>O: Order COMPENSATED sau khi Reservation xác nhận giải phóng ghế
         end
     else Chưa Capture
         Note over O,P: Xử lý như Capture thất bại ở mục 9.2
@@ -716,12 +823,15 @@ Schema không hợp lệ đi DLQ. Không retry vô hạn mà không giám sát.
 | Confirm Reservation | `reservation.confirmed` |
 | Release Reservation | `reservation.released` |
 | MarkReservationReconciliationRequired | `reservation.reconciliation-required` |
+| ResolveReservationReconciliation | `reservation.reconciliation-resolved` hoặc `reservation.confirmed` / `reservation.released` |
 | Create Payment Intent | `payment.intent-created` |
 | Authorize | `payment.authorized` |
 | Capture | `payment.captured` |
 | Void | `payment.voided` |
 | Refund | `payment.refunded` |
 | Reconcile | `payment.reconciled` |
+| CheckoutDecisionPermit | Không phát event nghiệp vụ. Permit được lưu tại Payment |
+| Corrective operation | `payment.corrective-operation-completed` |
 | Confirm Order | `order.confirmed` |
 | Issue tickets | `tickets.issued` |
 
@@ -737,12 +847,15 @@ Event failed hoặc unknown phát theo kết quả thực tế, không theo HTTP
 - HTTP `202 Accepted` không đồng nghĩa nghiệp vụ đã hoàn tất.
 - Không phát `order.confirmed` trước khi có đủ `payment.captured` và `reservation.confirmed`.
 - Không gọi API nội bộ hoặc kiểm tra Payment trong transaction đang giữ khóa ghế.
+- GET Payment Intent không đủ để commit Confirm, Release hoặc Expire. Cần `CheckoutDecisionPermit`.
+- `PAYMENT_INTENT_ANOMALY_OPEN` không phải Payment Attempt `FAILED`.
+- Event `workflowType = ANOMALY_REMEDIATION` không điều khiển Payment Attempt của Checkout Saga.
 
 ## 13. Definition of Done
 
 - [x] CHK-01, CHK-02, CHK-03 đã đóng và được ánh xạ vào contract
 - [x] API-01 endpoint, envelope và topic được review về hướng kỹ thuật
-- [ ] Transition của RSV-CMD-06 và các mục trong `STATE_MACHINE_BACKLOG.md` được chốt
+- [x] Transition của RSV-CMD-06, RSV-CMD-07, anomaly và permit đã chốt theo State Machine 0.14.4
 - [ ] Topic cho sale control và kết quả provision được chốt
 - [ ] OpenAPI và JSON Schema được viết
 - [ ] Có contract test cho REST và Kafka

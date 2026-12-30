@@ -4,14 +4,13 @@
 |---|---|
 | Document | Project Repository Blueprint |
 | Version | 0.6 |
-| Status | Product baseline PRS v1.2.0 – Database Design v2.0.0 is historical where it conflicts |
-| Last updated | 2026-12-29 |
+| Status | Product baseline PRS v1.2.0 – Database Design v2.1.0 is current; v2.0.0 is historical |
+| Last updated | 2026-12-30 |
 | Audience | Backend, frontend, and DevOps contributors; reviewers of the SeatFlow portfolio |
 | Scope | Repository organization, service boundaries, contracts, infrastructure, CI/CD, testing, operations, and delivery roadmap |
 
-> **Product and database baselines are in the repository; domain documents are still missing.**
-> [`PRS.md`](../product/PRS.md) v1.2.0 and [`DECISION_LOG.md`](../product/DECISION_LOG.md) are the current product baseline. Database Design v2.0.0 remains in the repository as a historical schema and is not authoritative where it conflicts. DDL v2.1.0 waits until use cases and the domain model are done.
-> User stories and use cases are reviewed. Domain model draft: [`DOMAIN_MODEL.md`](../domain/DOMAIN_MODEL.md). Checkout uses REST commands and Kafka events ([ADR-0011](./adr/ADR-0011-rest-commands-and-kafka-events.md)).
+> [`PRS.md`](../product/PRS.md) v1.2.0 and [`DECISION_LOG.md`](../product/DECISION_LOG.md) 1.2.0 are the current product baseline. Checkout State Machines 0.14.4 are Approved. Database Design v2.1.0 is the current schema. v2.0.0 remains historical and must not be copied into Flyway.
+> Domain Model 0.2.0, Contract 0.5.0, and the Implementation Plan are in the repository. Checkout uses REST commands and Kafka events ([ADR-0011](./adr/ADR-0011-rest-commands-and-kafka-events.md)).
 
 ---
 
@@ -72,16 +71,16 @@ The table below lists the documents this blueprint aligns with inside `docs/` (s
 | Domain Model | [`docs/domain/DOMAIN_MODEL.md`](../domain/DOMAIN_MODEL.md) | Baseline 0.2.0 |
 | Aggregate Catalog | [`docs/domain/AGGREGATE_CATALOG.md`](../domain/AGGREGATE_CATALOG.md) | Baseline 0.2.0 |
 | Domain Relationships | [`docs/domain/DOMAIN_RELATIONSHIPS.md`](../domain/DOMAIN_RELATIONSHIPS.md) | Baseline 0.2.0 |
-| Domain Events & Commands | [`docs/domain/DOMAIN_EVENTS_AND_COMMANDS.md`](../domain/DOMAIN_EVENTS_AND_COMMANDS.md) | Draft 0.4.0; API-01 direction accepted |
-| State Machine Backlog | [`docs/domain/STATE_MACHINE_BACKLOG.md`](../domain/STATE_MACHINE_BACKLOG.md) | Open issues 0.1.0 |
-| Checkout State Machines | [`docs/domain/CHECKOUT_STATE_MACHINES.md`](../domain/CHECKOUT_STATE_MACHINES.md) | Draft 0.14.4 |
-| Database Design | [`docs/database/DATABASE_DESIGN.md`](../database/DATABASE_DESIGN.md) | Historical v2.0.0; superseded on conflicts with PRS v1.2.0 |
-| Data Dictionary | [`docs/database/DATA_DICTIONARY.md`](../database/DATA_DICTIONARY.md) | Uploaded |
-| Database Flows | [`docs/database/DATABASE_FLOWS.md`](../database/DATABASE_FLOWS.md) | Uploaded |
-| ERD | [`docs/database/ERD.md`](../database/ERD.md) | Uploaded |
-| Requirement-to-Data Traceability | [`docs/database/REQUIREMENT_DATA_TRACEABILITY.md`](../database/REQUIREMENT_DATA_TRACEABILITY.md) | Uploaded (the earlier expected name `DOMAIN_TO_DATABASE_TRACEABILITY.md` was not in the package) |
-| Database Open Decisions | [`docs/database/OPEN_DECISIONS.md`](../database/OPEN_DECISIONS.md) | Uploaded (DB-OD-01 … DB-OD-10) |
-| Database DDL | [`docs/database/ddl/`](../database/ddl/) | Uploaded (7 scripts, 46 tables) |
+| Domain Events & Commands | [`docs/domain/DOMAIN_EVENTS_AND_COMMANDS.md`](../domain/DOMAIN_EVENTS_AND_COMMANDS.md) | Baseline 0.5.0; OpenAPI/JSON Schema not written |
+| State Machine Backlog | [`docs/domain/STATE_MACHINE_BACKLOG.md`](../domain/STATE_MACHINE_BACKLOG.md) | Closed 0.2.0 |
+| Checkout State Machines | [`docs/domain/CHECKOUT_STATE_MACHINES.md`](../domain/CHECKOUT_STATE_MACHINES.md) | Approved 0.14.4 |
+| Database Design | [`docs/database/v2.1.0/DATABASE_DESIGN.md`](../database/v2.1.0/DATABASE_DESIGN.md) | Baseline v2.1.0; v2.0.0 historical |
+| Data Dictionary | [`docs/database/v2.1.0/DATA_DICTIONARY.md`](../database/v2.1.0/DATA_DICTIONARY.md) | Baseline v2.1.0 |
+| Database Flows | [`docs/database/v2.1.0/DATABASE_FLOWS.md`](../database/v2.1.0/DATABASE_FLOWS.md) | Baseline v2.1.0 |
+| ERD | [`docs/database/v2.1.0/ERD.md`](../database/v2.1.0/ERD.md) | Baseline v2.1.0 |
+| Domain-to-Database Traceability | [`docs/database/v2.1.0/DOMAIN_TO_DATABASE_TRACEABILITY.md`](../database/v2.1.0/DOMAIN_TO_DATABASE_TRACEABILITY.md) | Baseline v2.1.0 |
+| Database Open Decisions | [`docs/database/OPEN_DECISIONS.md`](../database/OPEN_DECISIONS.md) | Historical v2.0.0; OD-01 … OD-09 closed in Decision Log |
+| Database DDL | [`docs/database/v2.1.0/ddl/`](../database/v2.1.0/ddl/) | 7 scripts, 58 tables |
 | DevOps Architecture & Runbooks | [`docs/devops/`](../devops/) | Planned |
 
 If these documents already exist elsewhere, they SHOULD be placed at the locations above, or this table SHOULD be updated to point to their actual locations.
@@ -272,7 +271,7 @@ seatflow/
 │   │   ├── DOMAIN_EVENTS_AND_COMMANDS.md
 │   │   ├── STATE_MACHINE_BACKLOG.md
 │   │   └── CHECKOUT_STATE_MACHINES.md
-│   ├── database/                      # Database Design v2.0.0 (uploaded)
+│   ├── database/                      # Database Design v2.1.0 current; v2.0.0 historical
 │   │   ├── README.md
 │   │   ├── DATABASE_DESIGN.md
 │   │   ├── DATA_DICTIONARY.md
@@ -508,7 +507,7 @@ The diagram shows **allowed integration paths**, not a final event flow. The exa
 5. **Show publication:** Event reads the immutable layout from Venue and sends a provisioning snapshot to Reservation, which creates `show_seats` without calling Event or Venue ([ADR-0012](./adr/ADR-0012-event-driven-provisioning-snapshot.md)). Sale eligibility is checked against the local, versioned `show_sale_controls` projection. A hold itself does not call Event or Venue ([ADR-0007](./adr/ADR-0007-show-publication-and-sale-control-projection.md)).
 6. The **API Gateway** MAY validate JWT signatures and expiry, enforce coarse route-level role checks, apply rate limits, and propagate correlation headers. It MUST NOT orchestrate calls, aggregate domain data, or contain domain rules. Fine-grained authorization (e.g., "this organizer owns this event") is enforced inside services.
 
-**Service interactions confirmed by Database Design v2.0.0.** Domain relationship documents are still pending, so event names beyond those written in the database flows remain unverified.
+**Service interactions follow Domain Relationships 0.2.0, Contract 0.5.0 and Database Design v2.1.0.** v2.0.0 remains historical.
 
 | From | To | Interaction |
 |---|---|---|
@@ -1491,7 +1490,7 @@ These come from the project's agreed architecture. Each SHOULD be captured as an
 | AD-16 | **Orchestrated Checkout Saga** in `order-service` ([ADR-0003](./adr/ADR-0003-orchestrated-checkout-saga.md)); seats stay held until capture ([ADR-0010](./adr/ADR-0010-checkout-hold-expire-cancel-and-ticket-issue.md)); REST commands and Kafka events ([ADR-0011](./adr/ADR-0011-rest-commands-and-kafka-events.md)) | Planned |
 | AD-17 | **Seat concurrency**: `SELECT ... FOR UPDATE` in deterministic order, database-time expiry, ownership-checked release ([ADR-0006](./adr/ADR-0006-seat-locking-aligned-with-database-design.md)). Supersedes the earlier `@Version` proposal. | Planned |
 | AD-18 | **Show provisioning and sale-control projection** ([ADR-0007](./adr/ADR-0007-show-publication-and-sale-control-projection.md), amended by [ADR-0012](./adr/ADR-0012-event-driven-provisioning-snapshot.md)). Event sends the snapshot; Reservation does not call back. | Planned |
-| AD-19 | **Database Design v2.0.0** is the current schema baseline: 7 databases, 46 tables, no cross-database foreign keys | Planned (design uploaded; not migrated) |
+| AD-19 | **Database Design v2.1.0** is the current schema baseline: 7 databases, 58 tables, no cross-database foreign keys. v2.0.0 is historical | Planned (design written; not migrated) |
 
 ### 13.2 Decisions Proposed by This Blueprint (require approval)
 
@@ -1552,8 +1551,8 @@ These come from the project's agreed architecture. Each SHOULD be captured as an
 
 | ID | Risk | Likelihood | Impact | Mitigation |
 |---|---|---|---|---|
-| R-01 | Domain documents and DDL v2.1.0 are still missing | High | High | Write use cases and the domain model before schema v2.1.0 |
-| R-12 | v2.0.0 unique constraints still block resale of an expired seat | High | Critical | Do not generate Flyway from v2.0.0; apply the Decision Log constraints in v2.1.0 |
+| R-01 | Implementation has not started; OpenAPI and JSON Schema are still missing | Medium | High | Accept the Implementation Plan, then generate contracts during M0–M1 |
+| R-12 | v2.0.0 unique constraints still block resale of an expired seat | High | Critical | Generate Flyway only from v2.1.0 DDL |
 | R-02 | Scope too large for a solo/portfolio timeline (7 services + full DevOps stack) | High | High | Strict phase exit criteria; deliver a vertical slice (customer happy path) early; keep Phase 9 optional |
 | R-03 | Distributed monolith: excessive synchronous REST chains between services | Medium | High | Max 2 synchronous hops; event-fed projections; review call graph in ADRs |
 | R-04 | Double-booking under load due to incorrect locking or relying on cache | Medium | Critical | ADR-0006 row locks; PostgreSQL concurrency tests and a k6 contention scenario as release gates |

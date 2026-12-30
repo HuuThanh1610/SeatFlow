@@ -4,7 +4,7 @@
 
 SeatFlow is an enterprise-style microservices portfolio project designed around a core distributed-systems challenge: **selling specific venue seats under high contention without double-booking**, while keeping multi-step checkout (`hold → reserve → pay → issue QR ticket → gate check-in`) consistent across independent bounded contexts.
 
-> **Project Status:** Product baseline is [`docs/product/PRS.md`](docs/product/PRS.md) v1.2.0 plus [`docs/product/DECISION_LOG.md`](docs/product/DECISION_LOG.md). Database Design v2.0.0 is historical where it conflicts. Application services remain **Planned**.
+> **Project Status:** Product baseline is [`docs/product/PRS.md`](docs/product/PRS.md) v1.2.0 plus [`docs/product/DECISION_LOG.md`](docs/product/DECISION_LOG.md) 1.2.0. Checkout State Machines 0.14.4 are Approved. Database Design v2.1.0 is the current schema; v2.0.0 is historical. [Implementation Plan](docs/engineering/IMPLEMENTATION_PLAN.md) 0.1.1 is Accepted. Application services remain **Planned** until M0 starts.
 
 ---
 
@@ -112,6 +112,8 @@ Start with the [Documentation Index](docs/README.md):
 - **[Project Repository Blueprint](docs/architecture/PROJECT_REPOSITORY_BLUEPRINT.md)** — Master guide to repository structure, service internals, contracts, CI/CD, observability, and roadmap.
 - **[PRS v1.2.0](docs/product/PRS.md)** and **[Decision Log](docs/product/DECISION_LOG.md)** — closed MVP rules.
 - **[User Stories](docs/product/user-stories/README.md)** — reviewed stories and acceptance criteria.
-- **[Use Cases](docs/product/use-cases/README.md)** — draft use case specification.
-- **[Database Design v2.0.0](docs/database/README.md)** — Seven service databases, ERD, flows, open decisions, and reference DDL.
+- **[Use Cases](docs/product/use-cases/README.md)** — reviewed use case specification.
+- **[Checkout State Machines 0.14.4](docs/domain/CHECKOUT_STATE_MACHINES.md)** — approved checkout baseline.
+- **[Database Design v2.1.0](docs/database/v2.1.0/README.md)** — current schema; [v2.0.0](docs/database/README.md) is historical.
+- **[Implementation Plan](docs/engineering/IMPLEMENTATION_PLAN.md)** — milestones before coding.
 - **[Architecture Decision Records (ADRs)](docs/architecture/adr/README.md)** — Recorded architectural decisions and rationale.

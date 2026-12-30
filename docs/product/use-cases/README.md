@@ -333,4 +333,4 @@ flowchart LR
 
 ## Ngoài phạm vi tài liệu này
 
-Event Catalog đầy đủ và Database Design v2.1.0 chưa được viết. Domain Model nằm ở [`docs/domain/`](../../domain/DOMAIN_MODEL.md). COM-01 đã chốt cách giao tiếp: REST cho command, Kafka cho event.
+Event Catalog checkout nằm ở [`DOMAIN_EVENTS_AND_COMMANDS.md`](../../domain/DOMAIN_EVENTS_AND_COMMANDS.md) 0.5.0. Database Design hiện tại là [`v2.1.0`](../../database/v2.1.0/README.md). Domain Model nằm ở [`docs/domain/`](../../domain/DOMAIN_MODEL.md). COM-01 đã chốt cách giao tiếp: REST cho command, Kafka cho event.

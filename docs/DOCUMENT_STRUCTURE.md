@@ -10,7 +10,7 @@ Nguồn: tài liệu cấu trúc do chủ dự án cung cấp. Trạng thái bê
 |---|---|---|
 | Project Context Document | [`product/PROJECT_CONTEXT.md`](product/PROJECT_CONTEXT.md) | Đã lưu (v1.0.0, Đề xuất) |
 | Product Requirements Specification | [`product/PRS.md`](product/PRS.md) | Baseline v1.2.0 |
-| Decision Log | [`product/DECISION_LOG.md`](product/DECISION_LOG.md) | OD-01 … OD-09, checkout và COM-01 đã chốt |
+| Decision Log | [`product/DECISION_LOG.md`](product/DECISION_LOG.md) | 1.2.0; OD, checkout, COM-01 và SM 0.14.4 đã chốt |
 
 ## Giai đoạn 2 · Phân tích nghiệp vụ
 
@@ -34,10 +34,11 @@ Nguồn: tài liệu cấu trúc do chủ dự án cung cấp. Trạng thái bê
 | Domain Model | Baseline tại [`domain/DOMAIN_MODEL.md`](domain/DOMAIN_MODEL.md) |
 | Bounded Contexts | Có trong Domain Model |
 | Aggregate Design | Baseline tại [`domain/AGGREGATE_CATALOG.md`](domain/AGGREGATE_CATALOG.md) |
-| Domain Events & Commands | Draft tại [`domain/DOMAIN_EVENTS_AND_COMMANDS.md`](domain/DOMAIN_EVENTS_AND_COMMANDS.md) |
-| State Machine Backlog | Đề xuất tại [`domain/STATE_MACHINE_BACKLOG.md`](domain/STATE_MACHINE_BACKLOG.md) |
+| Domain Events & Commands | Baseline 0.5.0 tại [`domain/DOMAIN_EVENTS_AND_COMMANDS.md`](domain/DOMAIN_EVENTS_AND_COMMANDS.md) |
+| State Machine Backlog | Đã đóng 0.2.0 tại [`domain/STATE_MACHINE_BACKLOG.md`](domain/STATE_MACHINE_BACKLOG.md) |
 | Context Map | Baseline tại [`domain/DOMAIN_RELATIONSHIPS.md`](domain/DOMAIN_RELATIONSHIPS.md) |
-| Checkout State Machine | Draft tại [`domain/CHECKOUT_STATE_MACHINES.md`](domain/CHECKOUT_STATE_MACHINES.md) |
+| Checkout State Machine | Approved 0.14.4 tại [`domain/CHECKOUT_STATE_MACHINES.md`](domain/CHECKOUT_STATE_MACHINES.md) |
+| Design Consistency Review | [`domain/DESIGN_CONSISTENCY_REVIEW.md`](domain/DESIGN_CONSISTENCY_REVIEW.md) |
 
 ## Giai đoạn 4 · Thiết kế kỹ thuật
 
@@ -46,7 +47,7 @@ Nguồn: tài liệu cấu trúc do chủ dự án cung cấp. Trạng thái bê
 | Tài liệu | Vị trí | Trạng thái |
 |---|---|---|
 | System Architecture | `architecture/SYSTEM_ARCHITECTURE.md` | Chưa có |
-| Database Design & ERD | [`database/`](database/README.md) | v2.0.0 lịch sử; v2.1.0 chưa viết |
+| Database Design & ERD | [`database/v2.1.0/`](database/v2.1.0/README.md) | Baseline v2.1.0; v2.0.0 lịch sử |
 | API Specification | `contracts/openapi/` | Chưa có |
 | Event-Driven Architecture | `contracts/asyncapi/` | Chưa có |
 | Security Design | — | Chưa có |
@@ -57,6 +58,7 @@ Nguồn: tài liệu cấu trúc do chủ dự án cung cấp. Trạng thái bê
 
 | Tài liệu | Vị trí dự kiến | Trạng thái |
 |---|---|---|
+| Implementation Plan | [`engineering/IMPLEMENTATION_PLAN.md`](engineering/IMPLEMENTATION_PLAN.md) | 0.1.1 Accepted |
 | Test Strategy | `docs/engineering/` | Chưa có |
 | CI/CD Design | `docs/devops/CI_CD_DESIGN.md` | Chưa có |
 | Deployment Architecture | `docs/devops/DEPLOYMENT_STRATEGY.md` | Chưa có |

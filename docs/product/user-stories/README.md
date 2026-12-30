@@ -215,4 +215,4 @@ Là Admin, tôi muốn xem thông tin vận hành cơ bản của hệ thống.
 
 ## Chưa đưa vào story
 
-Use case chi tiết, domain event, và DDL v2.1.0 chưa thuộc tài liệu này. Các điểm sơ đồ checkout chưa có trong Decision Log mục 6 cũng chưa thành acceptance criteria.
+Use case, contract và DDL v2.1.0 nằm ở tài liệu riêng. Các quyết định State Machine sau mục 6 nằm ở Decision Log mục 8.

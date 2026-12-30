@@ -2,14 +2,16 @@
 
 | Thuộc tính | Giá trị |
 |---|---|
-| Phiên bản | 0.1.0 |
+| Phiên bản | 0.2.0 |
 | Ngày | 2026-12-30 |
-| Trạng thái | Danh sách vấn đề cần giải quyết. Không phải quyết định đã duyệt |
+| Trạng thái | Đã đóng theo Checkout State Machines 0.14.4 Approved |
 | Baseline | [`DECISION_LOG.md`](../product/DECISION_LOG.md), [`DOMAIN_EVENTS_AND_COMMANDS.md`](DOMAIN_EVENTS_AND_COMMANDS.md) |
 
-Tài liệu này gom các vấn đề State Machine checkout cần giải quyết. Nó không sửa contract [`DOMAIN_EVENTS_AND_COMMANDS.md`](DOMAIN_EVENTS_AND_COMMANDS.md). Hướng xử lý do chủ dự án đề xuất ngày 2026-12-30 được ghi ở mục "Hướng đề xuất", chưa phải quyết định đã chốt.
+Tài liệu này lưu lịch sử các vấn đề State Machine checkout. Quyết định đã chốt nằm ở [`CHECKOUT_STATE_MACHINES.md`](CHECKOUT_STATE_MACHINES.md) 0.14.4 và Decision Log mục 8. Contract đã đồng bộ tại [`DOMAIN_EVENTS_AND_COMMANDS.md`](DOMAIN_EVENTS_AND_COMMANDS.md) 0.5.0.
 
 CHK-01, CHK-02 và CHK-03 vẫn CLOSED. Quy tắc Expire/Cancel đã chốt giữ nguyên. State Machine chỉ mô tả chi tiết cách thực hiện các quy tắc đó.
+
+Các mục đề xuất bên dưới là lịch sử. Baseline hiện tại là Checkout State Machines 0.14.4, Decision Log mục 8 và Contract 0.5.0. Không dùng `RESUME_CHECKOUT`.
 
 ## Đã xác nhận
 
@@ -116,9 +118,9 @@ Sau khi đối soát xong và Reservation rời `RECONCILIATION_REQUIRED`, nếu
 
 CHK-01 vẫn áp dụng cho cả hai hướng: ghế chỉ `BOOKED` sau Capture, và Capture thất bại phải VOID xong mới giải phóng.
 
-Chủ dự án chọn hướng B ngày 2026-12-30: sau đối soát, nếu ghế vẫn thuộc Reservation thì tiếp tục Capture, và Confirm khi Capture đã thành công. Không gia hạn `expires_at`. Lựa chọn này dùng cho bản nháp State Machine. Nó chưa được ghi vào Decision Log.
+Chủ dự án chọn hướng B ngày 2026-12-30: sau đối soát, nếu ghế vẫn thuộc Reservation thì tiếp tục Capture, và Confirm khi Capture đã thành công. Không gia hạn `expires_at`. Đã ghi vào Decision Log mục 8.1.
 
-## Còn mở
+## Đã đóng ngày 2026-12-30
 
 | Vấn đề | Hướng xử lý |
 |---|---|
@@ -130,4 +132,4 @@ Chủ dự án chọn hướng B ngày 2026-12-30: sau đối soát, nếu ghế
 | Có tách command `ResolveReservationReconciliation` hay mở rộng Confirm và Release | State Machine quyết định |
 | Khi nào tạo `reconciliationId`, ai tạo, Reservation lưu ở đâu | Contract và Database Design v2.1.0 |
 | Resolve đến khi Reservation chưa từng nhận Mark | State Machine quyết định |
-| Ý nghĩa `RECONCILIATION_REQUIRED` sau khi Payment đã được đối soát | Bản nháp 0.4.0 giữ trạng thái này đến Confirm hoặc Release. `CONTINUE_PROTECTED` không rời trạng thái này. Chưa ghi Decision Log |
+| Ý nghĩa `RECONCILIATION_REQUIRED` sau khi Payment đã được đối soát | Giữ trạng thái này đến Confirm hoặc Release. `CONTINUE_PROTECTED` không rời trạng thái này. Đã ghi Decision Log mục 8.1 |

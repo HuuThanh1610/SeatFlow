@@ -3,29 +3,29 @@
 | Thuộc tính | Giá trị |
 |---|---|
 | Phiên bản | 0.14.4 |
-| Trạng thái | Draft. Approval Candidate. Chưa Approved |
+| Trạng thái | Approved. Baseline Checkout State Machine cho MVP |
 | Ngày | 2026-12-30 |
 | Baseline | Domain Model 0.2.0, [`DECISION_LOG.md`](../product/DECISION_LOG.md), CHK-01, CHK-02, CHK-03, OD-09 |
-| Contract | [`DOMAIN_EVENTS_AND_COMMANDS.md`](DOMAIN_EVENTS_AND_COMMANDS.md) chưa đổi. Command Resolve, `protectionId`, `reconciliationId`, `expectedReconciliationId`, `checkoutFinalization` và `finalizationReason` chưa có trong contract |
+| Contract | Đồng bộ tại [`DOMAIN_EVENTS_AND_COMMANDS.md`](DOMAIN_EVENTS_AND_COMMANDS.md) 0.5.0 |
 
 Tài liệu này mô tả transition checkout. Quy tắc đã CLOSED lấy từ Decision Log. Các hướng trong [`STATE_MACHINE_BACKLOG.md`](STATE_MACHINE_BACKLOG.md) chỉ được dùng khi đã ghi rõ bên dưới.
 
-Quyết định dùng cho bản nháp này:
+Quyết định dùng cho baseline này. Các hướng từng là đề xuất nay đã được ghi vào Decision Log mục 8:
 
 - Trong lúc ghế được bảo vệ, hết `expires_at` không giải phóng ghế. OD-09.
-- Sau đối soát, nếu ghế vẫn thuộc Reservation thì tiếp tục Capture và Confirm. Không gia hạn `expires_at`. Chủ dự án chọn hướng B ngày 2026-12-30, chưa ghi vào Decision Log.
+- Sau đối soát, nếu ghế vẫn thuộc Reservation thì tiếp tục Capture và Confirm. Không gia hạn `expires_at`. Hướng B, Decision Log mục 8.1.
 - Sau khi Mark được tiếp nhận, Reservation ở `RECONCILIATION_REQUIRED` cho đến Confirm hoặc Release. Không có `RESUME_CHECKOUT`.
-- Resolve tuần tự sau Mark, `reconciliationId` do Order tạo, và Resolve là command riêng: hướng đề xuất, chưa chốt contract.
-- Saga lưu `cancellationRequested` độc lập với trạng thái Order. Hướng đề xuất, chưa chốt contract.
-- `protectionId` và `reconciliationId` là hai vòng đời riêng. Hướng đề xuất, chưa chốt contract.
-- `CONTINUE_PROTECTED` đóng một reconciliation trung gian khi checkout còn thực hiện Payment operation khác. Protection vẫn `ACTIVE`. Hướng đề xuất, chưa chốt contract.
-- Resolve cuối cùng tham chiếu `protectionId`. Khi còn reconciliation `PENDING`, lệnh đó cũng phải mang `expectedReconciliationId`. Hướng đề xuất, chưa chốt contract.
-- Checkout Saga lưu `checkoutFinalization` để chốt quyết định Confirm, Release, Expire hoặc compensation trước khi gửi command. Tạo Payment command cũng tranh chấp trên cùng Order/Saga, và còn kiểm tra `cancellationRequested`. Hướng đề xuất, chưa chốt contract.
-- Release và Expire ngoài compensation xử lý toàn bộ ghế trong một local transaction. `PARTIAL` chỉ dùng cho cleanup compensation. Hướng đề xuất, chưa chốt contract.
+- Resolve tuần tự sau Mark, `reconciliationId` do Order tạo, và Resolve là command riêng.
+- Saga lưu `cancellationRequested` độc lập với trạng thái Order.
+- `protectionId` và `reconciliationId` là hai vòng đời riêng.
+- `CONTINUE_PROTECTED` đóng một reconciliation trung gian khi checkout còn thực hiện Payment operation khác. Protection vẫn `ACTIVE`.
+- Resolve cuối cùng tham chiếu `protectionId`. Khi còn reconciliation `PENDING`, lệnh đó cũng phải mang `expectedReconciliationId`.
+- Checkout Saga lưu `checkoutFinalization` để chốt quyết định Confirm, Release, Expire hoặc compensation trước khi gửi command. Tạo Payment command cũng tranh chấp trên cùng Order/Saga, và còn kiểm tra `cancellationRequested`.
+- Release và Expire ngoài compensation xử lý toàn bộ ghế trong một local transaction. `PARTIAL` chỉ dùng cho cleanup compensation.
 - Order chỉ vào `CANCELLED`, `PAYMENT_FAILED`, `EXPIRED` hoặc `COMPENSATED` sau khi Reservation xác nhận đã giải phóng hoặc xác nhận ghế.
 - `PAYMENT_FAILED` khi checkout kết thúc với kết quả thanh toán không thành công, không có yêu cầu hủy và không còn nghĩa vụ tài chính chưa xử lý. Payment Intent có thể là `FAILED` sau Authorize thất bại hoặc `VOIDED` sau khi một Payment operation thất bại và authorization đã được giải phóng. Reservation phải xác nhận Release thành công trước khi Order chuyển trạng thái.
 - Khi `cancellationRequested = true`, cùng điều kiện an toàn đó đưa Order vào `CANCELLED`.
-- Hướng đề xuất, chưa chốt contract: Payment Intent phản ánh trạng thái tài chính đã xác minh với provider. Attempt lịch sử không bị ghi đè. Corrective Void hoặc Refund tạo Attempt mới thuộc `PaymentAnomalyRemediation`, không đi qua Checkout Saga Outbox. Corrective Attempt `UNKNOWN` phải được đối soát trước khi retry. Anomaly chỉ đóng sau khi Intent được khôi phục theo kết quả provider.
+- Payment Intent phản ánh trạng thái tài chính đã xác minh với provider. Attempt lịch sử không bị ghi đè. Corrective Void hoặc Refund tạo Attempt mới thuộc `PaymentAnomalyRemediation`, không đi qua Checkout Saga Outbox. Corrective Attempt `UNKNOWN` phải được đối soát trước khi retry. Anomaly chỉ đóng sau khi Intent được khôi phục theo kết quả provider.
 - Capture thực tế thành công sau Attempt mâu thuẫn được xử lý như Capture ngoài kết quả checkout đã xác nhận. Luôn corrective Refund. Inventory chỉ quyết định cleanup sau Refund. Không Confirm, không phát vé, không mở lại Checkout Saga.
 - Payment Service không gọi Reservation. Sau corrective Refund, Order Service điều phối `AnomalyInventoryCleanup`.
 - Nếu `checkoutFinalization` đã terminal và Reservation chưa Confirm, Order và finalization giữ nguyên. `AnomalyInventoryCleanup` chỉ áp dụng khi Reservation chưa `CONFIRMED`.
@@ -1146,7 +1146,7 @@ Lỗi cần can thiệp vận hành: đối soát kéo dài, Void thất bại l
 | OD-09: `UNKNOWN` không tự giải phóng ghế | Không đổi `expires_at`, không release trong lúc đối soát |
 | Hướng B | Sau đối soát, hết hạn không chặn Capture hoặc Confirm nếu ghế vẫn thuộc Reservation và không có yêu cầu hủy. Reservation ở lại `RECONCILIATION_REQUIRED` |
 
-## 10. Chưa đưa vào contract
+## 10. Đã đưa vào contract 0.5.0
 
 - Endpoint và payload của `ResolveReservationReconciliation`, gồm `CONTINUE_PROTECTED`, `CONFIRM` và `RELEASE`
 - `protectionId`, `reconciliationId` và `expectedReconciliationId` trong RSV-CMD-06 và Resolve
@@ -1176,4 +1176,4 @@ Lỗi cần can thiệp vận hành: đối soát kéo dài, Void thất bại l
 - Bản ghi cleanup từng ghế do Reservation sở hữu trong nhánh compensation
 - Unique constraint idempotency theo caller, command scope và key
 
-Các mục này chỉ sửa [`DOMAIN_EVENTS_AND_COMMANDS.md`](DOMAIN_EVENTS_AND_COMMANDS.md) sau khi bản nháp State Machine được duyệt.
+Các mục này đã được chuyển thành contract tại [`DOMAIN_EVENTS_AND_COMMANDS.md`](DOMAIN_EVENTS_AND_COMMANDS.md) 0.5.0. CHK-01, CHK-02 và CHK-03 vẫn CLOSED.
