@@ -4,7 +4,7 @@
 
 SeatFlow is an enterprise-style microservices portfolio project designed around a core distributed-systems challenge: **selling specific venue seats under high contention without double-booking**, while keeping multi-step checkout (`hold → reserve → pay → issue QR ticket → gate check-in`) consistent across independent bounded contexts.
 
-> **Project Status:** Product baseline is [`docs/product/PRS.md`](docs/product/PRS.md) v1.2.0 plus [`docs/product/DECISION_LOG.md`](docs/product/DECISION_LOG.md) 1.2.0. Checkout State Machines 0.14.4 are Approved. Database Design v2.1.0 is the current schema; v2.0.0 is historical. [Implementation Plan](docs/engineering/IMPLEMENTATION_PLAN.md) 0.1.1 is Accepted. Application services remain **Planned** until M0 starts.
+> **Project Status:** Product baseline is [`docs/product/PRS.md`](docs/product/PRS.md) v1.2.0 plus [`docs/product/DECISION_LOG.md`](docs/product/DECISION_LOG.md) 1.2.0. Checkout State Machines 0.14.4 are Approved. Database Design v2.1.0 is the current schema; v2.0.0 is historical. [Implementation Plan](docs/engineering/IMPLEMENTATION_PLAN.md) 0.1.1 is Accepted. M0 local stack is in progress: Compose, Flyway v2.1.0, gateway skeleton.
 
 ---
 
@@ -87,6 +87,7 @@ seatflow/
 ├── frontend/              # React + TypeScript + Vite web application
 ├── backend/               # Spring Cloud Gateway + 7 DDD/Hexagonal microservices
 │   ├── api-gateway/
+│   ├── platform/
 │   ├── identity-service/
 │   ├── event-service/
 │   ├── venue-service/

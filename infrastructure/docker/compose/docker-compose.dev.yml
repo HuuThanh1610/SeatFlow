@@ -1,0 +1,12 @@
+services:
+  postgres:
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+
+  kafka:
+    ports:
+      - "9092:9092"
+
+  redis:
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
