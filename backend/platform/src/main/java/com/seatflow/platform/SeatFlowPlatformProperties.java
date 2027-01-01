@@ -7,6 +7,7 @@ public class SeatFlowPlatformProperties {
 
     private final Messaging messaging = new Messaging();
     private final Idempotency idempotency = new Idempotency();
+    private final Security security = new Security();
 
     public Messaging getMessaging() {
         return messaging;
@@ -14,6 +15,10 @@ public class SeatFlowPlatformProperties {
 
     public Idempotency getIdempotency() {
         return idempotency;
+    }
+
+    public Security getSecurity() {
+        return security;
     }
 
     public static class Messaging {
@@ -91,6 +96,18 @@ public class SeatFlowPlatformProperties {
 
         public void setProbePath(String probePath) {
             this.probePath = probePath;
+        }
+    }
+
+    public static class Security {
+        private boolean enabled = true;
+
+        public boolean isEnabled() {
+            return enabled;
+        }
+
+        public void setEnabled(boolean enabled) {
+            this.enabled = enabled;
         }
     }
 }

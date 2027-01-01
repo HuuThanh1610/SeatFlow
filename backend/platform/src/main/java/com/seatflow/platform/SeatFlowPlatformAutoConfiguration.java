@@ -7,7 +7,9 @@ import com.seatflow.platform.idempotency.IdempotencyProbeController;
 import com.seatflow.platform.messaging.InboxRecorder;
 import com.seatflow.platform.messaging.OutboxPublisher;
 import javax.sql.DataSource;
+import com.seatflow.platform.security.ServletSecurityConfiguration;
 import org.springframework.boot.autoconfigure.AutoConfiguration;
+import org.springframework.context.annotation.Import;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnWebApplication;
@@ -25,6 +27,7 @@ import org.springframework.scheduling.annotation.EnableScheduling;
 @AutoConfiguration(after = {DataSourceAutoConfiguration.class, KafkaAutoConfiguration.class})
 @ConditionalOnWebApplication(type = ConditionalOnWebApplication.Type.SERVLET)
 @EnableConfigurationProperties(SeatFlowPlatformProperties.class)
+@Import(ServletSecurityConfiguration.class)
 @EnableScheduling
 @EnableKafka
 public class SeatFlowPlatformAutoConfiguration {

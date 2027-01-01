@@ -25,6 +25,8 @@ Package layout follows the repository blueprint: `domain`, `application`, `infra
 
 M0 includes service skeletons, Flyway baselines from Database Design v2.1.0, correlation IDs, `Idempotency-Key`, outbox relay, inbox de-duplication, and health endpoints.
 
+M1 adds Keycloak, JWT resource-server security, Identity profile APIs, and RBAC probes. See [ADR-0013](../docs/architecture/adr/ADR-0013-keycloak-oidc-jwt-rbac.md).
+
 Do not copy Database Design v2.0.0 DDL into Flyway.
 
 ```bash
@@ -33,4 +35,5 @@ cd backend && ./mvnw test
 cd backend && ./mvnw -DskipTests package
 cd .. && ./scripts/run-local-services.sh start
 ./scripts/health-check.sh
+./scripts/m1-token.sh attendee Attendee_local_1
 ```

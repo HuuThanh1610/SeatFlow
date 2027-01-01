@@ -17,6 +17,7 @@
 target/
 build/
 out/
+!**/src/**/out/
 !**/src/main/**/target/
 !**/src/test/**/target/
 !**/src/main/**/build/

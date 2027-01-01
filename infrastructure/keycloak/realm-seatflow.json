@@ -1,0 +1,100 @@
+{
+  "realm": "seatflow",
+  "enabled": true,
+  "sslRequired": "none",
+  "registrationAllowed": true,
+  "registrationEmailAsUsername": true,
+  "loginWithEmailAllowed": true,
+  "duplicateEmailsAllowed": false,
+  "resetPasswordAllowed": true,
+  "editUsernameAllowed": false,
+  "bruteForceProtected": true,
+  "accessTokenLifespan": 300,
+  "ssoSessionIdleTimeout": 1800,
+  "ssoSessionMaxLifespan": 36000,
+  "roles": {
+    "realm": [
+      { "name": "ATTENDEE", "description": "Ticket buyer" },
+      { "name": "ORGANIZER", "description": "Event organizer" },
+      { "name": "GATE_STAFF", "description": "Gate check-in staff" },
+      { "name": "ADMIN", "description": "Platform administrator" }
+    ]
+  },
+  "defaultDefaultClientScopes": [
+    "web-origins",
+    "profile",
+    "roles",
+    "email"
+  ],
+  "clients": [
+    {
+      "clientId": "seatflow-web",
+      "name": "SeatFlow Web",
+      "enabled": true,
+      "publicClient": true,
+      "standardFlowEnabled": true,
+      "directAccessGrantsEnabled": false,
+      "implicitFlowEnabled": false,
+      "protocol": "openid-connect",
+      "redirectUris": ["http://localhost:5173/*"],
+      "webOrigins": ["http://localhost:5173"],
+      "attributes": {
+        "pkce.code.challenge.method": "S256",
+        "post.logout.redirect.uris": "http://localhost:5173/*"
+      }
+    },
+    {
+      "clientId": "seatflow-m1-test",
+      "name": "SeatFlow M1 test client",
+      "enabled": true,
+      "publicClient": false,
+      "secret": "m1_test_local_only",
+      "standardFlowEnabled": false,
+      "directAccessGrantsEnabled": true,
+      "serviceAccountsEnabled": false,
+      "protocol": "openid-connect"
+    }
+  ],
+  "users": [
+    {
+      "username": "attendee",
+      "enabled": true,
+      "email": "attendee@seatflow.local",
+      "emailVerified": true,
+      "firstName": "Seat",
+      "lastName": "Attendee",
+      "credentials": [{ "type": "password", "value": "Attendee_local_1", "temporary": false }],
+      "realmRoles": ["ATTENDEE"]
+    },
+    {
+      "username": "organizer",
+      "enabled": true,
+      "email": "organizer@seatflow.local",
+      "emailVerified": true,
+      "firstName": "Seat",
+      "lastName": "Organizer",
+      "credentials": [{ "type": "password", "value": "Organizer_local_1", "temporary": false }],
+      "realmRoles": ["ATTENDEE", "ORGANIZER"]
+    },
+    {
+      "username": "staff",
+      "enabled": true,
+      "email": "staff@seatflow.local",
+      "emailVerified": true,
+      "firstName": "Seat",
+      "lastName": "Staff",
+      "credentials": [{ "type": "password", "value": "Staff_local_1", "temporary": false }],
+      "realmRoles": ["GATE_STAFF"]
+    },
+    {
+      "username": "admin",
+      "enabled": true,
+      "email": "admin@seatflow.local",
+      "emailVerified": true,
+      "firstName": "Seat",
+      "lastName": "Admin",
+      "credentials": [{ "type": "password", "value": "Admin_local_1", "temporary": false }],
+      "realmRoles": ["ATTENDEE", "ADMIN"]
+    }
+  ]
+}

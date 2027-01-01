@@ -7,6 +7,10 @@ services:
     ports:
       - "9092:9092"
 
+  keycloak:
+    ports:
+      - "${KEYCLOAK_PORT:-8180}:8180"
+
   redis:
     ports:
       - "${REDIS_PORT:-6379}:6379"

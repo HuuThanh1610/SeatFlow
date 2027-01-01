@@ -25,3 +25,4 @@ create_db "${RESERVATION_DB_NAME}" "${RESERVATION_DB_USER}" "${RESERVATION_DB_PA
 create_db "${ORDER_DB_NAME}" "${ORDER_DB_USER}" "${ORDER_DB_PASSWORD}"
 create_db "${PAYMENT_DB_NAME}" "${PAYMENT_DB_USER}" "${PAYMENT_DB_PASSWORD}"
 create_db "${TICKET_DB_NAME}" "${TICKET_DB_USER}" "${TICKET_DB_PASSWORD}"
+create_db "${KEYCLOAK_DB_NAME:-keycloak_db}" "${KEYCLOAK_DB_USER:-keycloak_user}" "${KEYCLOAK_DB_PASSWORD:-keycloak_local_only}"
