@@ -10,7 +10,7 @@ Nguồn: tài liệu cấu trúc do chủ dự án cung cấp. Trạng thái bê
 |---|---|---|
 | Project Context Document | [`product/PROJECT_CONTEXT.md`](product/PROJECT_CONTEXT.md) | Đã lưu (v1.0.0, Đề xuất) |
 | Product Requirements Specification | [`product/PRS.md`](product/PRS.md) | Baseline v1.2.0 |
-| Decision Log | [`product/DECISION_LOG.md`](product/DECISION_LOG.md) | 1.2.0; OD, checkout, COM-01 và SM 0.14.4 đã chốt |
+| Decision Log | [`product/DECISION_LOG.md`](product/DECISION_LOG.md) | 1.3.0; OD, checkout, COM-01, SM 0.14.4 và ADR-0013 đã chốt |
 
 ## Giai đoạn 2 · Phân tích nghiệp vụ
 
@@ -50,7 +50,7 @@ Nguồn: tài liệu cấu trúc do chủ dự án cung cấp. Trạng thái bê
 | Database Design & ERD | [`database/v2.1.0/`](database/v2.1.0/README.md) | Baseline v2.1.0; v2.0.0 lịch sử |
 | API Specification | `contracts/openapi/` | Chưa có |
 | Event-Driven Architecture | `contracts/asyncapi/` | Chưa có |
-| Security Design | — | Chưa có |
+| Security Design | [`architecture/adr/ADR-0013-keycloak-oidc-jwt-rbac.md`](architecture/adr/ADR-0013-keycloak-oidc-jwt-rbac.md) | Accepted: Keycloak, OIDC, JWT, RBAC |
 
 ## Giai đoạn 5 · Phát triển và vận hành
 
@@ -58,7 +58,7 @@ Nguồn: tài liệu cấu trúc do chủ dự án cung cấp. Trạng thái bê
 
 | Tài liệu | Vị trí dự kiến | Trạng thái |
 |---|---|---|
-| Implementation Plan | [`engineering/IMPLEMENTATION_PLAN.md`](engineering/IMPLEMENTATION_PLAN.md) | 0.1.1 Accepted |
+| Implementation Plan | [`engineering/IMPLEMENTATION_PLAN.md`](engineering/IMPLEMENTATION_PLAN.md) | 0.2.0 Accepted |
 | Test Strategy | `docs/engineering/` | Chưa có |
 | CI/CD Design | `docs/devops/CI_CD_DESIGN.md` | Chưa có |
 | Deployment Architecture | `docs/devops/DEPLOYMENT_STRATEGY.md` | Chưa có |

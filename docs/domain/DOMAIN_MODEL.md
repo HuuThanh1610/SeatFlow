@@ -2,7 +2,7 @@
 
 | Thuộc tính | Giá trị |
 |---|---|
-| Phiên bản | 0.2.0 |
+| Phiên bản | 0.2.1 |
 | Baseline | [`PRS.md`](../product/PRS.md) v1.2.0, [`DECISION_LOG.md`](../product/DECISION_LOG.md), [`Use Cases`](../product/use-cases/README.md) |
 | Trạng thái | Baseline — duyệt ngày 2026-12-30 |
 | Bước tiếp theo | Checkout State Machine. Event Catalog draft: [`DOMAIN_EVENTS_AND_COMMANDS.md`](DOMAIN_EVENTS_AND_COMMANDS.md) |
@@ -43,7 +43,7 @@ Mỗi service là một bounded context và sở hữu database riêng. Tham chi
 
 | Context | Service | Trách nhiệm |
 |---|---|---|
-| Identity | Identity Service | Tài khoản, xác thực, platform role, phiên đăng nhập |
+| Identity | Identity Service | Hồ sơ người dùng. Xác thực, phiên và platform role do Keycloak |
 | Venue | Venue Service | Venue, Layout Version, section, ghế vật lý, cổng |
 | Event | Event Service | Organizer, Event, Show, Ticket Tier, cửa sổ bán, phân công staff |
 | Reservation | Reservation Service | Show Seat, Reservation, sale-control projection |
@@ -86,7 +86,7 @@ Quan hệ:
 - Order điều phối checkout. Reservation và Payment không tự sửa Order.
 - Reservation không gọi Payment. Payment không tự cập nhật Order.
 - Ticket chỉ phát vé sau `order.confirmed`. Ticket không gọi lại Payment hoặc Reservation để xác nhận lần hai.
-- Identity cung cấp `user_id`. Các context khác không sở hữu tài khoản.
+- Identity cung cấp `user_id` bằng Keycloak `sub`. Các context khác không sở hữu tài khoản.
 
 Chi tiết quan hệ nằm ở [`DOMAIN_RELATIONSHIPS.md`](DOMAIN_RELATIONSHIPS.md). Aggregate nằm ở [`AGGREGATE_CATALOG.md`](AGGREGATE_CATALOG.md).
 

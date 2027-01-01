@@ -83,20 +83,20 @@ flowchart LR
 - **Actor:** Attendee
 - **Tiền điều kiện:** Email chưa được dùng.
 - **Luồng chính:**
-  1. Attendee gửi thông tin đăng ký.
-  2. Hệ thống tạo tài khoản.
+  1. Attendee mở đăng ký. Ứng dụng chuyển sang Keycloak (OIDC + PKCE).
+  2. Keycloak tạo tài khoản. Identity tạo hồ sơ với `id` = `sub` khi có request xác thực đầu tiên.
   3. Hệ thống xác nhận đăng ký thành công.
 - **Luồng ngoại lệ:** Email đã tồn tại hoặc dữ liệu không hợp lệ thì từ chối, không tạo tài khoản.
-- **Hậu điều kiện:** Tài khoản mới tồn tại và có thể đăng nhập.
+- **Hậu điều kiện:** Tài khoản mới tồn tại trên Keycloak và có thể đăng nhập.
 
 ## UC-02 Đăng nhập
 
 - **Actor:** Attendee, Organizer, Gate Staff, Admin
 - **Tiền điều kiện:** Tài khoản đã tồn tại.
 - **Luồng chính:**
-  1. Actor gửi thông tin đăng nhập.
-  2. Hệ thống xác thực và cấp phiên làm việc.
-  3. Các request sau đó được kiểm tra vai trò.
+  1. Actor đăng nhập trên Keycloak.
+  2. Keycloak cấp phiên và JWT. Ứng dụng gọi API bằng Bearer token.
+  3. Gateway và service xác minh JWT, rồi kiểm tra vai trò.
 - **Luồng ngoại lệ:**
   - Sai thông tin đăng nhập thì từ chối.
   - Request không có xác thực vào chức năng được bảo vệ thì bị từ chối.

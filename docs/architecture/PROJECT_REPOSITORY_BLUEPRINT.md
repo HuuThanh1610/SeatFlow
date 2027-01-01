@@ -80,7 +80,7 @@ The table below lists the documents this blueprint aligns with inside `docs/` (s
 | ERD | [`docs/database/v2.1.0/ERD.md`](../database/v2.1.0/ERD.md) | Baseline v2.1.0 |
 | Domain-to-Database Traceability | [`docs/database/v2.1.0/DOMAIN_TO_DATABASE_TRACEABILITY.md`](../database/v2.1.0/DOMAIN_TO_DATABASE_TRACEABILITY.md) | Baseline v2.1.0 |
 | Database Open Decisions | [`docs/database/OPEN_DECISIONS.md`](../database/OPEN_DECISIONS.md) | Historical v2.0.0; OD-01 … OD-09 closed in Decision Log |
-| Database DDL | [`docs/database/v2.1.0/ddl/`](../database/v2.1.0/ddl/) | 7 scripts, 58 tables |
+| Database DDL | [`docs/database/v2.1.0/ddl/`](../database/v2.1.0/ddl/) | 7 scripts, 55 tables after ADR-0013 |
 | DevOps Architecture & Runbooks | [`docs/devops/`](../devops/) | Planned |
 
 If these documents already exist elsewhere, they SHOULD be placed at the locations above, or this table SHOULD be updated to point to their actual locations.
@@ -113,7 +113,7 @@ SeatFlow is a **portfolio project** for Java Backend, Full-stack, and DevOps rol
 | T4 | Independent deployability | Monorepo with per-service build, test, image, and deploy |
 | T5 | Operability | Metrics, logs, traces, dashboards, alerts, runbooks, backup/restore |
 | T6 | Automation | CI/CD with GitHub Actions, IaC with Terraform, configuration with Ansible |
-| T7 | Security hygiene | Authentication via Identity Service, rate limiting, dependency and image scanning, secrets management |
+| T7 | Security hygiene | Authentication via Keycloak OIDC/JWT ([ADR-0013](./adr/ADR-0013-keycloak-oidc-jwt-rbac.md)), RBAC, rate limiting, dependency and image scanning, secrets management |
 
 ### 1.3 Architectural Principles
 
@@ -420,7 +420,7 @@ seatflow/
 
 | Service | Bounded context responsibility | Database | Complexity profile (Proposed) | Status |
 |---|---|---|---|---|
-| **Identity Service** | Users, roles, authentication (credential verification, token issuance) | `identity_db` | Supporting – mostly CRUD + security | Planned |
+| **Identity Service** | User profile; admin role assignment through Keycloak. Credentials and token issuance belong to Keycloak ([ADR-0013](./adr/ADR-0013-keycloak-oidc-jwt-rbac.md)) | `identity_db` | Supporting – mostly CRUD + security | Planned |
 | **Event Service** | Events, shows, ticket tiers, organizers | `event_db` | Moderate – lifecycle rules (e.g., publishing) | Planned |
 | **Venue Service** | Venues, layout versions, sections, seats, gates | `venue_db` | Moderate – versioned layouts | Planned |
 | **Reservation Service** | Seat inventory, holds, reservations | `reservation_db` | **Core – highest concurrency and invariants** | Planned |
@@ -799,7 +799,7 @@ Notable rules taken from that baseline:
 - QR credentials store `token_hash` only.
 - A successful check-in is unique per ticket.
 - One payment intent exists per order.
-- Identity stores hashed refresh-token sessions. Token format and lifetime are still [OQ-22](#133-open-questions).
+- Keycloak stores credentials and refresh sessions. Identity `users.id` equals Keycloak `sub` ([ADR-0013](./adr/ADR-0013-keycloak-oidc-jwt-rbac.md)). OQ-22 is resolved.
 
 ### 5.2 Ownership Rules
 
@@ -1490,7 +1490,7 @@ These come from the project's agreed architecture. Each SHOULD be captured as an
 | AD-16 | **Orchestrated Checkout Saga** in `order-service` ([ADR-0003](./adr/ADR-0003-orchestrated-checkout-saga.md)); seats stay held until capture ([ADR-0010](./adr/ADR-0010-checkout-hold-expire-cancel-and-ticket-issue.md)); REST commands and Kafka events ([ADR-0011](./adr/ADR-0011-rest-commands-and-kafka-events.md)) | Planned |
 | AD-17 | **Seat concurrency**: `SELECT ... FOR UPDATE` in deterministic order, database-time expiry, ownership-checked release ([ADR-0006](./adr/ADR-0006-seat-locking-aligned-with-database-design.md)). Supersedes the earlier `@Version` proposal. | Planned |
 | AD-18 | **Show provisioning and sale-control projection** ([ADR-0007](./adr/ADR-0007-show-publication-and-sale-control-projection.md), amended by [ADR-0012](./adr/ADR-0012-event-driven-provisioning-snapshot.md)). Event sends the snapshot; Reservation does not call back. | Planned |
-| AD-19 | **Database Design v2.1.0** is the current schema baseline: 7 databases, 58 tables, no cross-database foreign keys. v2.0.0 is historical | Planned (design written; not migrated) |
+| AD-19 | **Database Design v2.1.0** is the current schema baseline: 7 databases, 55 tables after ADR-0013, no cross-database foreign keys. v2.0.0 is historical | Identity Flyway V001 exists; V002 applies ADR-0013 |
 
 ### 13.2 Decisions Proposed by This Blueprint (require approval)
 
@@ -1533,7 +1533,7 @@ These come from the project's agreed architecture. Each SHOULD be captured as an
 | OQ-19 | Cloud provider for Terraform and remote state backend? | Terraform modules | 7 |
 | OQ-20 | Server-side secrets: GitHub Environment secrets rendered by Ansible vs Ansible Vault vs both? | CD, security | 7 |
 | OQ-21 | Alerting: Grafana Alerting vs Prometheus Alertmanager; notification channel (email, Discord, Telegram, Slack)? | Operations | 8 |
-| OQ-22 | Authentication details: token format/lifetime, refresh tokens, signing algorithm and key rotation; where JWT is validated (gateway only vs gateway + services – proposed both)? | Identity, gateway, all services | 3 |
+| ~~OQ-22~~ | **Resolved by [ADR-0013](./adr/ADR-0013-keycloak-oidc-jwt-rbac.md):** Keycloak issues JWT; Gateway and services both validate; refresh stays in Keycloak. | — | Resolved |
 | ~~OQ-23~~ | **Resolved by the database baseline:** the QR value is an opaque random token; `ticket_qr_credentials` stores only `token_hash`. Offline verification is not described and stays out of this decision. | — | Resolved |
 | OQ-24 | Performance targets (concurrent users, holds/second, p95 latency) to define load test pass criteria? | Load testing, capacity | 8 |
 | OQ-25 | `reservation_db` has `outbox_events` but no `inbox_messages`, while Reservation consumes sale-control events. Add an inbox table before Flyway? | Idempotent consumption | 4 |

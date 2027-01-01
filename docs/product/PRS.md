@@ -482,7 +482,7 @@ Hệ thống cần hỗ trợ:
 
 | Dịch vụ | Dữ liệu chịu trách nhiệm quản lý |
 |---|---|
-| Identity Service | Người dùng, thông tin xác thực, vai trò và dữ liệu đăng nhập |
+| Identity Service | Hồ sơ người dùng SeatFlow. Keycloak giữ xác thực, vai trò nền tảng và phiên đăng nhập |
 | Event Service | Sự kiện, suất diễn, hạng vé và cấu hình bán vé |
 | Venue Service | Địa điểm, phiên bản sơ đồ, khu vực, hàng ghế và ghế vật lý |
 | Reservation Service | Tồn kho Show Seat, Reservation, Reservation Item và bản chiếu trạng thái bán vé |

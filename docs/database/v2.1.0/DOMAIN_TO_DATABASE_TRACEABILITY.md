@@ -23,6 +23,7 @@
 | Corrective attempts | Payment | `payment_attempts.workflow_type`, `anomaly_id` | CHECK pairing; history not overwritten |
 | Anomaly inventory cleanup | Order, Reservation | `anomaly_inventory_cleanups`, `reservation_cleanup_seats` | Unique `anomaly_id`; per-seat outcomes |
 | Compensation complete | Order | `refund_status`, `reservation_release_status` | `COMPENSATED` only when both succeed |
+| ADR-0013 identity profile | Identity, Keycloak | Identity `users`; Keycloak realm | `users.id` = `sub`; no password hash in `identity_db` |
 | Idempotency scope | Each mutating service | `*_idempotency` | Unique caller + scope + key |
 | Seat reuse after terminal reservation | Reservation | `reservation_items` | No `UNIQUE (show_seat_id)` |
 | No double hold | Reservation | `show_seats` | Row lock, ownership CHECK, unique inventory row |

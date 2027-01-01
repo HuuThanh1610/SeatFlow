@@ -18,3 +18,4 @@ Significant architectural choices in **SeatFlow** are recorded as Markdown files
 | [ADR-0010](ADR-0010-checkout-hold-expire-cancel-and-ticket-issue.md) | Checkout Hold, Expire, Cancel, and Ticket Issue | Accepted; amended by ADR-0011 | 2026-12-29 |
 | [ADR-0011](ADR-0011-rest-commands-and-kafka-events.md) | REST Commands and Kafka Domain Events | Accepted | 2026-12-29 |
 | [ADR-0012](ADR-0012-event-driven-provisioning-snapshot.md) | Event Sends the Provisioning Snapshot to Reservation | Accepted | 2026-12-29 |
+| [ADR-0013](ADR-0013-keycloak-oidc-jwt-rbac.md) | Keycloak as Identity Provider with OIDC, JWT, and RBAC | Accepted | 2027-01-01 |

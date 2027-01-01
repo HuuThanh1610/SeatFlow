@@ -2,14 +2,13 @@
 
 Column-level CHECK lists are in the DDL. This dictionary records ownership and meaning.
 
-## identity_db — 4
+## identity_db — 1
+
+Amended by ADR-0013. Keycloak stores credentials, sessions, and realm roles in `keycloak_db`.
 
 | Table | Purpose |
 |---|---|
-| `users` | User identity and account lifecycle |
-| `roles` | Platform roles |
-| `user_roles` | User-to-role assignments |
-| `refresh_token_sessions` | Hashed refresh-token sessions |
+| `users` | SeatFlow profile. `id` equals Keycloak `sub`. No password hash |
 
 ## event_db — 10
 

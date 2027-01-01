@@ -2,10 +2,10 @@
 
 | Thuộc tính | Giá trị |
 |---|---|
-| Phiên bản | 0.1.1 |
-| Ngày | 2026-12-30 |
-| Baseline | PRS v1.2.0, Decision Log 1.2.0, Domain 0.2.0, Checkout SM 0.14.4, Contract 0.5.0, Database v2.1.0 |
-| Trạng thái | Accepted ngày 2026-12-30. Giai đoạn thiết kế nghiệp vụ đã đóng |
+| Phiên bản | 0.2.0 |
+| Ngày | 2027-01-01 |
+| Baseline | PRS v1.2.0, Decision Log 1.3.0, Domain 0.2.1, Checkout SM 0.14.4, Contract 0.5.0, Database v2.1.0, ADR-0013 |
+| Trạng thái | Accepted. M1 dùng Keycloak, OIDC, JWT, Spring Security và RBAC |
 
 CHK-01, CHK-02 và CHK-03 giữ nguyên. Triển khai bắt đầu từ M0.
 
@@ -16,7 +16,7 @@ Phụ thuộc đi từ dữ liệu nền đến checkout, rồi vé.
 | Milestone | Service / thành phần | Phụ thuộc | Kết quả |
 |---|---|---|---|
 | M0 | Monorepo, Compose, PostgreSQL 7 DB, Kafka, Redis, Gateway skeleton | — | Local stack chạy được |
-| M1 | Identity | M0 | Đăng ký, đăng nhập, JWT |
+| M1 | Keycloak, Identity, Gateway JWT, RBAC | M0 | Đăng ký, đăng nhập OIDC, JWT, phân quyền role |
 | M2 | Venue | M0 | Venue, layout version bất biến, ghế, cổng |
 | M3 | Event | M1, M2 | Organizer, Event, Show, Tier, sale window, staff |
 | M4 | Reservation inventory, Protection, Reconciliation, Cleanup | M3 | Giữ ghế, hết hạn `ACTIVE`, Mark/Resolve, cleanup từng ghế |
@@ -37,6 +37,19 @@ M4 xây chức năng phía Reservation. M6 xây Order Saga điều phối và g�
 - Flyway lấy schema từ `docs/database/v2.1.0/ddl/`, không lấy v2.0.0.
 - Outbox publisher và inbox consumer dùng chung pattern.
 - Correlation ID và `Idempotency-Key`.
+
+### M1 — Identity, Keycloak, JWT, RBAC
+
+Theo [ADR-0013](../architecture/adr/ADR-0013-keycloak-oidc-jwt-rbac.md).
+
+- Keycloak trong Compose, realm `seatflow`, client PKCE, realm import.
+- Đăng ký và đăng nhập trên Keycloak. Không nhận mật khẩu trên API SeatFlow, trừ client test Direct Access Grants.
+- Identity lưu hồ sơ `users.id = sub`. Flyway `V002` bỏ mật khẩu, role local và refresh session.
+- `GET /api/v1/identity/me` tạo hồ sơ nếu chưa có và trả role từ JWT.
+- Admin gán/thu hồi realm role qua Identity, Identity gọi Keycloak Admin API.
+- Gateway và mọi service xác minh JWT. Request không token vào API bảo vệ bị `401`.
+- RBAC: `ATTENDEE` không gọi API Organizer. `ADMIN` mới gán role.
+- `keycloak-js` thuộc milestone frontend. M1 kiểm tra bằng token Keycloak.
 
 ### M4 — Reservation
 
@@ -100,6 +113,8 @@ Permit gắn với một quyết định cụ thể (`CONFIRM`, `RELEASE` hoặc
 | Permit / anomaly | Anomaly `OPEN` không cấp permit. Permit thắng trước thì finalization giữ nguyên |
 | Cleanup | Compensation `PARTIAL` rồi `reservation.cleanup-completed` |
 | Idempotency | Cùng key khác payload bị từ chối. Timeout retry không tạo Attempt mới |
+| Auth | Request không JWT bị từ chối. Token sai issuer bị từ chối |
+| RBAC | Attendee gọi API Organizer bị `403`. Admin gán role được, Attendee bị từ chối |
 | Check-in đồng thời | Hai request check-in cùng một Ticket: chỉ một request thành công. Bắt buộc trước khi hoàn thiện M7 |
 
 Dùng Testcontainers với PostgreSQL. Không dùng in-memory DB để chứng minh khóa ghế.
@@ -122,4 +137,4 @@ Dùng Testcontainers với PostgreSQL. Không dùng in-memory DB để chứng m
 
 ## 6. Điều kiện bắt đầu code
 
-Chủ dự án đã chấp nhận plan này ngày 2026-12-30. Triển khai bắt đầu từ M0.
+Chủ dự án đã chấp nhận plan này ngày 2026-12-30. M1 theo ADR-0013 được chốt ngày 2027-01-01.

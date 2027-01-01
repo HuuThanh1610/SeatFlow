@@ -2,7 +2,7 @@
 
 | Thuộc tính | Giá trị |
 |---|---|
-| Phiên bản | 0.2.0 |
+| Phiên bản | 0.2.1 |
 | Baseline | [`DOMAIN_MODEL.md`](DOMAIN_MODEL.md), [`PRS.md`](../product/PRS.md) v1.2.0, [`DECISION_LOG.md`](../product/DECISION_LOG.md) |
 | Trạng thái | Baseline — duyệt ngày 2026-12-30 |
 
@@ -57,22 +57,23 @@ flowchart TB
 ### User
 
 - **Root:** User
-- **Trong aggregate:** thông tin đăng nhập, platform role, phiên làm việc
+- **Trong aggregate:** hồ sơ SeatFlow (`id` = Keycloak `sub`, email, display name, status)
+- **Ngoài aggregate:** mật khẩu, phiên đăng nhập và platform role thuộc Keycloak ([ADR-0013](../architecture/adr/ADR-0013-keycloak-oidc-jwt-rbac.md))
 - **Bất biến:**
   - Email là duy nhất.
   - Request được bảo vệ phải có xác thực.
   - Platform role chỉ quyết định quyền cấp nền tảng.
-- **Không sở hữu:** Organizer membership, Staff Assignment, Event, Reservation, Order, Ticket
+- **Không sở hữu:** mật khẩu, refresh token, Organizer membership, Staff Assignment, Event, Reservation, Order, Ticket
 
 Ba loại quyền tách riêng:
 
-| Loại quyền | Context sở hữu |
+| Loại quyền | Nơi sở hữu |
 |---|---|
-| Platform role | Identity |
+| Platform role | Keycloak realm role |
 | Membership của User trong Organizer | Event |
 | Staff Assignment cho Show và Gate | Event |
 
-Không đưa quyền Organizer hoặc Gate Staff cụ thể thành role toàn cục trong Identity.
+Không đưa quyền Organizer hoặc Gate Staff cụ thể thành role toàn cục.
 
 ## Venue
 

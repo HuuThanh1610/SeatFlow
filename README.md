@@ -4,7 +4,7 @@
 
 SeatFlow is an enterprise-style microservices portfolio project designed around a core distributed-systems challenge: **selling specific venue seats under high contention without double-booking**, while keeping multi-step checkout (`hold → reserve → pay → issue QR ticket → gate check-in`) consistent across independent bounded contexts.
 
-> **Project Status:** Product baseline is [`docs/product/PRS.md`](docs/product/PRS.md) v1.2.0 plus [`docs/product/DECISION_LOG.md`](docs/product/DECISION_LOG.md) 1.2.0. Checkout State Machines 0.14.4 are Approved. Database Design v2.1.0 is the current schema; v2.0.0 is historical. [Implementation Plan](docs/engineering/IMPLEMENTATION_PLAN.md) 0.1.1 is Accepted. M0 local stack is in progress: Compose, Flyway v2.1.0, gateway skeleton.
+> **Project Status:** Product baseline is [`docs/product/PRS.md`](docs/product/PRS.md) v1.2.0 plus [`docs/product/DECISION_LOG.md`](docs/product/DECISION_LOG.md) 1.3.0. Checkout State Machines 0.14.4 are Approved. Database Design v2.1.0 is the current schema; identity profile tables are amended by [ADR-0013](docs/architecture/adr/ADR-0013-keycloak-oidc-jwt-rbac.md). [Implementation Plan](docs/engineering/IMPLEMENTATION_PLAN.md) 0.2.0 is Accepted. M1 uses Keycloak, OIDC, JWT, Spring Security, and RBAC.
 
 ---
 
@@ -45,8 +45,9 @@ Each service owns its own PostgreSQL database. Solid arrows are REST calls and d
 
 | Component | Responsibility | Database | Local Port | Status |
 |---|---|---|---|---|
-| **API Gateway** | Routing, JWT verification, Redis rate limiting, correlation IDs (zero business logic) | — | `8080` | Planned |
-| **Identity Service** | Users, roles, authentication & token issuance | `identity_db` | `8081` | Planned |
+| **API Gateway** | Routing, JWT verification, Redis rate limiting, correlation IDs (zero business logic) | — | `8080` | M1 |
+| **Keycloak** | Identity Provider: login, sessions, realm roles, JWT issuance | `keycloak_db` | `8180` | M1 |
+| **Identity Service** | User profile keyed by Keycloak `sub`; admin role assignment via Keycloak Admin API | `identity_db` | `8081` | M1 |
 | **Event Service** | Events, shows, ticket tiers, organizers | `event_db` | `8082` | Planned |
 | **Venue Service** | Venues, versioned seat layouts, sections, seats, gates | `venue_db` | `8083` | Planned |
 | **Reservation Service** | Seat inventory, temporary holds, hold expiry, reservations | `reservation_db` | `8084` | Planned |
@@ -116,5 +117,6 @@ Start with the [Documentation Index](docs/README.md):
 - **[Use Cases](docs/product/use-cases/README.md)** — reviewed use case specification.
 - **[Checkout State Machines 0.14.4](docs/domain/CHECKOUT_STATE_MACHINES.md)** — approved checkout baseline.
 - **[Database Design v2.1.0](docs/database/v2.1.0/README.md)** — current schema; [v2.0.0](docs/database/README.md) is historical.
-- **[Implementation Plan](docs/engineering/IMPLEMENTATION_PLAN.md)** — milestones before coding.
+- **[Implementation Plan](docs/engineering/IMPLEMENTATION_PLAN.md)** — milestones; M1 is Keycloak + OIDC + JWT + RBAC.
+- **[ADR-0013](docs/architecture/adr/ADR-0013-keycloak-oidc-jwt-rbac.md)** — Keycloak as Identity Provider.
 - **[Architecture Decision Records (ADRs)](docs/architecture/adr/README.md)** — Recorded architectural decisions and rationale.

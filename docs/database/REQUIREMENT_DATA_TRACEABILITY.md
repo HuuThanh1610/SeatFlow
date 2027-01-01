@@ -2,7 +2,7 @@
 
 | Requirement / invariant | Owning service | Main tables | Enforcement |
 |---|---|---|---|
-| User authentication and roles | Identity | `users`, `roles`, `user_roles`, `refresh_token_sessions` | Unique email/role assignment; hashed refresh token |
+| User authentication and roles | Keycloak, Identity | Keycloak realm; Identity `users` | Keycloak owns credentials and realm roles; `users.id` = `sub` |
 | Organizer membership | Event | `organizer_accounts`, `organizer_memberships` | Unique organizer/user membership |
 | Event and show lifecycle | Event | `events`, `shows`, `show_sale_windows` | CHECK constraints and service transition rules |
 | Immutable venue layout | Venue | `venue_layout_versions`, `venue_sections`, `venue_seats` | Unique version/seat identifiers; immutable-after-publication policy |

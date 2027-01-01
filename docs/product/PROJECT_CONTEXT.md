@@ -144,7 +144,7 @@ Các chức năng chính:
 
 | Phân hệ | Chức năng được triển khai |
 |---|---|
-| Identity | Đăng ký, đăng nhập, vai trò và xác thực |
+| Identity | Đăng ký, đăng nhập qua Keycloak, vai trò và xác thực JWT |
 | Event Management | Tạo, cập nhật, công bố và quản lý sự kiện |
 | Venue Management | Quản lý địa điểm tổ chức, sơ đồ phiên bản và ghế |
 | Show Management | Cấu hình lịch tổ chức và hạng vé |

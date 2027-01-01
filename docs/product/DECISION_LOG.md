@@ -2,9 +2,9 @@
 
 | Thuộc tính | Giá trị |
 |---|---|
-| Phiên bản | 1.2.0 |
-| Ngày chốt | 2026-12-30 |
-| Trạng thái | CLOSED — DECIDED cho phạm vi MVP |
+| Phiên bản | 1.3.0 |
+| Ngày chốt | 2027-01-01 |
+| Trạng thái | CLOSED — DECIDED cho phạm vi MVP. Auth theo ADR-0013 |
 | Tài liệu đi kèm | [`PRS.md`](PRS.md) v1.2.0, [`CHECKOUT_STATE_MACHINES.md`](../domain/CHECKOUT_STATE_MACHINES.md) 0.14.4 |
 
 Baseline này thay thế Database Design v2.0.0 ở mọi điểm đang mâu thuẫn. Database Design v2.1.0 nằm tại [`docs/database/v2.1.0/`](../database/v2.1.0/README.md). DDL v2.0.0 giữ lại làm lịch sử.
@@ -382,3 +382,15 @@ Order chỉ commit Confirm, Release hoặc Expire khi Payment Service cấp `Che
 - `AnomalyInventoryCleanup`: `PENDING`, `COMPLETED`, `NOT_REQUIRED`. `NOT_REQUIRED` vẫn cần `reservationReleaseStatus = COMPLETED`.
 - Payment Service không gọi Reservation. Sau corrective Refund, Order điều phối cleanup.
 - Idempotency scope: caller + command scope + key. Unique constraint. Cùng key khác payload bị từ chối.
+
+## 9. Xác thực và phân quyền
+
+Chốt ngày 2027-01-01. Chi tiết: [`ADR-0013`](../architecture/adr/ADR-0013-keycloak-oidc-jwt-rbac.md). OQ-22 đóng.
+
+- Keycloak là Identity Provider. Đăng nhập SPA dùng OIDC Authorization Code + PKCE.
+- JWT do Keycloak phát. Gateway và từng service đều xác minh token.
+- `user_id` trên toàn hệ thống là Keycloak `sub`.
+- Identity Service chỉ giữ hồ sơ nghiệp vụ.
+- Platform role: `ATTENDEE`, `ORGANIZER`, `GATE_STAFF`, `ADMIN`. Spring Security enforce RBAC.
+- Quyền Organizer membership và Gate Staff assignment vẫn thuộc Event Service.
+- API được bảo vệ từ chối request không có JWT. Attendee không gọi được thao tác Organizer.

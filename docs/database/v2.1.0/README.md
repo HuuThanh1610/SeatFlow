@@ -1,8 +1,8 @@
 # SeatFlow Database Design v2.1.0
 
-**Status:** Baseline schema for MVP. Aligns with [`PRS.md`](../../product/PRS.md) v1.2.0, [`DECISION_LOG.md`](../../product/DECISION_LOG.md) 1.2.0, Domain Model 0.2.0, Checkout State Machines 0.14.4 and Contract 0.5.0.  
+**Status:** Baseline schema for MVP. Aligns with [`PRS.md`](../../product/PRS.md) v1.2.0, [`DECISION_LOG.md`](../../product/DECISION_LOG.md) 1.3.0, Domain Model 0.2.1, Checkout State Machines 0.14.4, Contract 0.5.0 and ADR-0013.  
 **Database engine:** PostgreSQL  
-**Architecture:** Database-per-service, 7 logical databases
+**Architecture:** Database-per-service, 7 logical databases. Keycloak uses a separate `keycloak_db`.
 
 v2.0.0 remains in [`docs/database/`](../README.md) as a historical snapshot. Do not copy v2.0.0 DDL into Flyway.
 
@@ -19,14 +19,14 @@ v2.0.0 remains in [`docs/database/`](../README.md) as a historical snapshot. Do 
 
 | Database | Owner | Tables |
 |---|---|---:|
-| `identity_db` | Identity Service | 4 |
+| `identity_db` | Identity Service | 1 (ADR-0013) |
 | `event_db` | Event Service | 10 |
 | `venue_db` | Venue Service | 5 |
 | `reservation_db` | Reservation Service | 11 |
 | `order_db` | Order Service | 10 |
 | `payment_db` | Payment Service | 10 |
 | `ticket_db` | Ticket Service | 8 |
-| **Total** | | **58** |
+| **Total** | | **55** |
 
 ## Implementation notes
 
@@ -36,3 +36,4 @@ v2.0.0 remains in [`docs/database/`](../README.md) as a historical snapshot. Do 
 4. One `ACTIVE` ticket per Show Seat uses a partial unique index.
 5. Idempotency is unique on `(caller_id, command_scope, idempotency_key)`.
 6. Flyway migrations, not these design scripts, are the runtime schema history.
+7. Identity Flyway `V001` is the original four-table baseline. `V002` applies ADR-0013 and leaves `users` as the profile table.

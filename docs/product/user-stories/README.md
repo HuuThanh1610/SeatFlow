@@ -30,9 +30,9 @@ Mỗi story có acceptance criteria. Các tiêu chí dùng mã AT trong PRS khi 
 
 Là Attendee, tôi muốn đăng ký và đăng nhập để mua vé.
 
-- Đăng ký tạo được tài khoản mới.
+- Đăng ký tạo được tài khoản mới trên Keycloak.
 - Đăng nhập sai bị từ chối.
-- API được bảo vệ từ chối request không có xác thực.
+- API được bảo vệ từ chối request không có JWT.
 
 ### US-02 Phân quyền theo vai trò
 

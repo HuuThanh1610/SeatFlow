@@ -18,7 +18,7 @@ v2.0.0 is historical. Where the two packages conflict, v2.1.0 wins.
 
 | Service | Database | Responsibility |
 |---|---|---|
-| Identity | `identity_db` | Accounts, roles and refresh-token sessions |
+| Identity | `identity_db` | User profile keyed by Keycloak `sub`. Credentials and sessions live in Keycloak |
 | Event | `event_db` | Organizer membership, events, shows, ticket tiers, staff and sale windows |
 | Venue | `venue_db` | Venues, immutable layout versions, sections, physical seats and gates |
 | Reservation | `reservation_db` | Show-seat inventory, reservations, protection, reconciliation records, per-seat cleanup |

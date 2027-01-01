@@ -4,11 +4,16 @@ Cross-service UUID references are notes, not foreign keys.
 
 ## Identity DB
 
+Amended by ADR-0013. Profile only.
+
 ```mermaid
 erDiagram
-  USERS ||--o{ USER_ROLES : has
-  ROLES ||--o{ USER_ROLES : assigned
-  USERS ||--o{ REFRESH_TOKEN_SESSIONS : owns
+  USERS {
+    uuid id PK
+    string email
+    string display_name
+    string status
+  }
 ```
 
 ## Event DB
